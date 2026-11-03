@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailCore - Interactive Railway Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-button.active { @apply bg-blue-600 text-white; }
+        .tab-button { @apply px-6 py-3 font-semibold rounded-t-lg transition-all; }
+        .status-CNF { @apply bg-green-100 text-green-800 px-2 py-1 rounded; }
+        .status-RAC { @apply bg-yellow-100 text-yellow-800 px-2 py-1 rounded; }
+        .status-WL { @apply bg-red-100 text-red-800 px-2 py-1 rounded; }
+        .status-CAN { @apply bg-gray-100 text-gray-800 px-2 py-1 rounded; }
+        .surge-badge { @apply ml-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full animate-pulse; }
+        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .promotion-anim { animation: slideIn 0.5s ease-out; }
+        .sql-log { @apply bg-gray-900 text-green-400 p-4 rounded font-mono text-sm overflow-auto max-h-96; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-8 rounded-lg shadow-xl mb-6">
+            <h1 class="text-4xl font-bold mb-2">🚂 RailCore Railway Management System</h1>
+            <p class="text-blue-100">Advanced Database Management with Real-Time Waitlist Promotion</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex space-x-2 mb-4">
+            <button class="tab-button active" onclick="showTab('search')">🔍 Train Search</button>
+            <button class="tab-button" onclick="showTab('booking')">🎫 Book Ticket</button>
+            <button class="tab-button" onclick="showTab('cancel')">❌ Cancellation Trigger</button>
+            <button class="tab-button" onclick="showTab('admin')">⚙️ Admin Inspector</button>
+        </div>
+
+        <!-- Tab 1: Train Search & Availability -->
+        <div id="tab-search" class="tab-content">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-4">Live Train Search & Seat Availability</h2>
+                
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block font-semibold mb-2">From Station</label>
+                        <select id="from-station" class="w-full p-2 border rounded">
+                            <option value="MAS">MGR Chennai Central (MAS)</option>
+                            <option value="SBC">KSR Bengaluru (SBC)</option>
+                            <option value="MYS">Mysuru Jn (MYS)</option>
+                            <option value="YPR">Yesvantpur (YPR)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-2">To Station</label>
+                        <select id="to-station" class="w-full p-2 border rounded">
+                            <option value="MYS">Mysuru Jn (MYS)</option>
+                            <option value="MAS">MGR Chennai Central (MAS)</option>
+                            <option value="SBC">KSR Bengaluru (SBC)</option>
+                            <option value="NDLS">New Delhi (NDLS)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-2">Journey Date</label>
+                        <input type="date" id="journey-date" class="w-full p-2 border rounded" />
+                    </div>
+                </div>
+                
+                <button onclick="searchTrains()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700">
+                    Search Trains
+                </button>
+
+                <div id="search-results" class="mt-6"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Book Ticket -->
+        <div id="tab-booking" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-4">Smart PNR Booking Simulator</h2>
+                <p class="text-gray-600 mb-4">Demonstrates automatic Lower Berth allocation for seniors (age ≥60) and ladies (age ≥45)</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block font-semibold mb-2">Passenger Name</label>
+                        <input type="text" id="pass-name" class="w-full p-2 border rounded" placeholder="Enter name" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-2">Age</label>
+                        <input type="number" id="pass-age" class="w-full p-2 border rounded" placeholder="Age" />
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-2">Gender</label>
+                        <select id="pass-gender" class="w-full p-2 border rounded">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-2">Berth Preference</label>
+                        <select id="pass-berth" class="w-full p-2 border rounded">
+                            <option value="LB">Lower Berth (LB)</option>
+                            <option value="MB">Middle Berth (MB)</option>
+                            <option value="UB">Upper Berth (UB)</option>
+                            <option value="WS">Window Seat (WS)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="bookTicket()" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700">
+                    Book Ticket with ACID Transaction
+                </button>
+
+                <div id="booking-result" class="mt-6"></div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Cancellation & Auto-Promotion Trigger -->
+        <div id="tab-cancel" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-4">🎯 Live Cancellation & Waitlist Promotion Visualizer</h2>
+                <p class="text-gray-600 mb-4">Click to cancel a confirmed booking and watch automatic RAC→CNF and WL→RAC promotion!</p>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="border-2 border-green-500 rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-3">✅ Confirmed Ticket (Will Cancel)</h3>
+                        <div class="bg-green-50 p-3 rounded">
+                            <p><strong>PNR:</strong> 2345678905</p>
+                            <p><strong>Passenger:</strong> Arun Kumar</p>
+                            <p><strong>Status:</strong> <span class="status-CNF">CNF</span></p>
+                            <p><strong>Coach/Berth:</strong> C1/WS25</p>
+                        </div>
+                    </div>
+
+                    <div class="border-2 border-yellow-500 rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-3">⏳ RAC 1 (Will get CNF)</h3>
+                        <div class="bg-yellow-50 p-3 rounded">
+                            <p><strong>PNR:</strong> 2345678903</p>
+                            <p><strong>Passenger:</strong> Sneha Desai</p>
+                            <p><strong>Status:</strong> <span class="status-RAC">RAC 1</span></p>
+                            <p><strong>Coach/Berth:</strong> Unallocated</p>
+                        </div>
+                    </div>
+
+                    <div class="border-2 border-red-500 rounded-lg p-4">
+                        <h3 class="font-bold text-lg mb-3">⏰ WL 1 (Will get RAC)</h3>
+                        <div class="bg-red-50 p-3 rounded">
+                            <p><strong>PNR:</strong> 2345678904</p>
+                            <p><strong>Passenger:</strong> Karthik Menon</p>
+                            <p><strong>Status:</strong> <span class="status-WL">WL 1</span></p>
+                            <p><strong>Coach/Berth:</strong> Unallocated</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="simulateCancellation()" class="mt-6 bg-red-600 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-red-700">
+                    🔥 Cancel Ticket & Trigger Auto-Promotion
+                </button>
+
+                <div id="promotion-log" class="mt-6"></div>
+                <div id="audit-log" class="mt-6"></div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Admin Database Inspector -->
+        <div id="tab-admin" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-4">Admin Database Inspector</h2>
+                
+                <div class="mb-6">
+                    <label class="block font-semibold mb-2">Select Table/View</label>
+                    <select id="admin-table" onchange="loadTableData()" class="w-full p-2 border rounded">
+                        <option value="pnr_bookings">pnr_bookings</option>
+                        <option value="ticket_passengers">ticket_passengers</option>
+                        <option value="vw_pnr_complete_status">vw_pnr_complete_status (View)</option>
+                        <option value="vw_railway_revenue_analytics">vw_railway_revenue_analytics (View)</option>
+                        <option value="waitlist_promotion_audit_log">waitlist_promotion_audit_log</option>
+                    </select>
+                </div>
+
+                <div id="table-data" class="overflow-x-auto"></div>
+
+                <div class="mt-6">
+                    <h3 class="font-bold text-lg mb-2">SQL Console</h3>
+                    <textarea id="sql-query" class="w-full p-3 border rounded font-mono text-sm h-32" placeholder="Enter SQL query...">SELECT * FROM vw_pnr_complete_status LIMIT 10;</textarea>
+                    <button onclick="executeSQL()" class="mt-2 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                        Execute Query
+                    </button>
+                    <div id="sql-result" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated database state
+        let dbState = {
+            bookings: [
+                {pnr: '2345678901', user: 'Rajesh Kumar', train: '20607', from: 'MAS', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'CONFIRMED', fare: 950},
+                {pnr: '2345678902', user: 'Suresh Reddy', train: '22691', from: 'SBC', to: 'NDLS', date: '2024-12-22', class: '2A', status: 'CONFIRMED', fare: 2050},
+                {pnr: '2345678903', user: 'Amit Patel', train: '20607', from: 'MAS', to: 'SBC', date: '2024-12-20', class: 'CC', status: 'PARTIAL', fare: 1300},
+                {pnr: '2345678904', user: 'Karthik Menon', train: '20607', from: 'SBC', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'WAITLISTED', fare: 550},
+                {pnr: '2345678905', user: 'Arun Kumar', train: '20607', from: 'MAS', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'CONFIRMED', fare: 950}
+            ],
+            passengers: [
+                {id: 1, pnr: '2345678901', name: 'Rajesh Kumar', age: 39, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS15', rac_wl: null},
+                {id: 2, pnr: '2345678902', name: 'Suresh Reddy', age: 66, gender: 'Male', status: 'CNF', coach: 'B1', berth: 'LB1', rac_wl: null},
+                {id: 3, pnr: '2345678902', name: 'Lakshmi Iyer', age: 62, gender: 'Female', status: 'CNF', coach: 'B1', berth: 'LB2', rac_wl: null},
+                {id: 4, pnr: '2345678903', name: 'Amit Patel', age: 29, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS20', rac_wl: null},
+                {id: 5, pnr: '2345678903', name: 'Sneha Desai', age: 32, gender: 'Female', status: 'RAC', coach: null, berth: null, rac_wl: 1},
+                {id: 6, pnr: '2345678904', name: 'Karthik Menon', age: 22, gender: 'Male', status: 'WL', coach: null, berth: null, rac_wl: 1},
+                {id: 7, pnr: '2345678905', name: 'Arun Kumar', age: 33, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS25', rac_wl: null}
+            ],
+            auditLog: []
+        };
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        // Set tomorrow's date as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('journey-date').value = tomorrow.toISOString().split('T')[0];
+        });
+
+        // Train Search
+        function searchTrains() {
+            const from = document.getElementById('from-station').value;
+            const to = document.getElementById('to-station').value;
+            const date = document.getElementById('journey-date').value;
+
+            const results = [
+                {train: '20607', name: 'MAS-MYS Vande Bharat', type: 'Vande_Bharat', class: 'CC', available: 245, rac: 2, wl: 15, surge: 1.3, dynamic: true},
+                {train: '12028', name: 'SBC-MAS Shatabdi', type: 'Shatabdi', class: 'CC', available: 180, rac: 0, wl: 0, surge: 1.1, dynamic: true},
+                {train: '22691', name: 'Bengaluru Rajdhani', type: 'Rajdhani', class: '2A', available: 92, rac: 5, wl: 28, surge: 1.5, dynamic: true}
+            ];
+
+            let html = '<div class="grid gap-4">';
+            results.forEach(r => {
+                const occupancy = ((390 - r.available) / 390 * 100).toFixed(1);
+                html += '<div class="border rounded-lg p-4 hover:shadow-lg transition">';
+                html += '<div class="flex justify-between items-start mb-3">';
+                html += '<div>';
+                html += '<h3 class="font-bold text-xl">' + r.train + ' - ' + r.name + '</h3>';
+                html += '<p class="text-gray-600">' + r.type + ' | Class: ' + r.class + '</p>';
+                html += '</div>';
+                if (r.dynamic) html += '<span class="surge-badge">SURGE ' + r.surge + 'x</span>';
+                html += '</div>';
+                html += '<div class="grid grid-cols-4 gap-4 text-center">';
+                html += '<div class="bg-green-100 p-3 rounded"><p class="text-2xl font-bold text-green-700">' + r.available + '</p><p class="text-sm">Available</p></div>';
+                html += '<div class="bg-yellow-100 p-3 rounded"><p class="text-2xl font-bold text-yellow-700">' + r.rac + '</p><p class="text-sm">RAC</p></div>';
+                html += '<div class="bg-red-100 p-3 rounded"><p class="text-2xl font-bold text-red-700">' + r.wl + '</p><p class="text-sm">Waitlist</p></div>';
+                html += '<div class="bg-blue-100 p-3 rounded"><p class="text-2xl font-bold text-blue-700">' + occupancy + '%</p><p class="text-sm">Occupied</p></div>';
+                html += '</div>';
+                html += '<button class="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Book Now</button>';
+                html += '</div>';
+            });
+            html += '</div>';
+
+            document.getElementById('search-results').innerHTML = html;
+        }
+
+        // Book Ticket
+        function bookTicket() {
+            const name = document.getElementById('pass-name').value;
+            const age = parseInt(document.getElementById('pass-age').value);
+            const gender = document.getElementById('pass-gender').value;
+            const berthPref = document.getElementById('pass-berth').value;
+
+            if (!name || !age) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            let allocated = berthPref;
+            let priority = '';
+
+            // Smart Lower Berth Priority Logic
+            if (age >= 60 || (gender === 'Female' && age >= 45)) {
+                allocated = 'LB';
+                priority = '<div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-4"><p class="font-semibold">🎯 Smart Allocation: Lower Berth Priority Applied!</p><p class="text-sm">Passenger qualifies: ' + (age >= 60 ? 'Senior Citizen (age ≥60)' : 'Female (age ≥45)') + '</p></div>';
+            }
+
+            const pnr = '234567' + Math.floor(Math.random() * 10000);
+            const sql = 'CALL sp_book_ticket_with_acid(1, 20607, CURRENT_DATE + 1, 1, 4, \'CC\', \'GN\', \'[{\"name\":\"' + name + '\",\"age\":' + age + ',\"gender\":\"' + gender + '\",\"berth_preference\":\"' + berthPref + '\"}]\', \'UPI\', @pnr, @status);';
+
+            let html = priority;
+            html += '<div class="border-2 border-green-500 rounded-lg p-6 bg-green-50">';
+            html += '<h3 class="text-2xl font-bold text-green-700 mb-4">✅ Booking Successful!</h3>';
+            html += '<div class="grid grid-cols-2 gap-4 mb-4">';
+            html += '<div><strong>PNR Number:</strong> ' + pnr + '</div>';
+            html += '<div><strong>Passenger:</strong> ' + name + '</div>';
+            html += '<div><strong>Age:</strong> ' + age + '</div>';
+            html += '<div><strong>Status:</strong> <span class="status-CNF">CONFIRMED</span></div>';
+            html += '<div><strong>Allocated:</strong> C1/' + allocated + '12</div>';
+            html += '<div><strong>Fare:</strong> ₹950.00</div>';
+            html += '</div>';
+            html += '<div class="sql-log">';
+            html += '-- Transaction Log --<br/>';
+            html += 'BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;<br/>';
+            html += sql + '<br/>';
+            html += 'INSERT INTO payment_transactions ...<br/>';
+            html += 'COMMIT;<br/>';
+            html += '<span class="text-green-400">✓ Transaction committed successfully</span>';
+            html += '</div>';
+            html += '</div>';
+
+            document.getElementById('booking-result').innerHTML = html;
+        }
+
+        // Simulate Cancellation & Auto-Promotion
+        function simulateCancellation() {
+            let html = '<div class="border-2 border-red-600 rounded-lg p-6 mb-6 bg-red-50">';
+            html += '<h3 class="text-2xl font-bold text-red-700 mb-4">🔥 Cancellation Processed</h3>';
+            html += '<p class="mb-2"><strong>Cancelled PNR:</strong> 2345678905 (Arun Kumar)</p>';
+            html += '<p class="mb-2"><strong>Status:</strong> <span class="status-CAN">CANCELLED</span></p>';
+            html += '<p class="mb-2"><strong>Refund Amount:</strong> ₹855.00 (10% clerkage deducted)</p>';
+            html += '<p class="mb-4"><strong>Freed Berth:</strong> C1/WS25</p>';
+            html += '<div class="sql-log">UPDATE ticket_passengers SET current_status = \'CAN\' WHERE pnr_number = \'2345678905\';<br/><span class="text-yellow-400">⚡ Trigger trg_auto_promote_on_cancellation FIRED</span></div>';
+            html += '</div>';
+
+            html += '<div class="grid grid-cols-2 gap-6">';
+            
+            // RAC to CNF promotion
+            html += '<div class="promotion-anim border-2 border-green-600 rounded-lg p-6 bg-green-50">';
+            html += '<h3 class="text-xl font-bold text-green-700 mb-4">✅ RAC 1 → CNF Promotion</h3>';
+            html += '<p class="mb-2"><strong>PNR:</strong> 2345678903</p>';
+            html += '<p class="mb-2"><strong>Passenger:</strong> Sneha Desai</p>';
+            html += '<p class="mb-2"><strong>Old Status:</strong> <span class="status-RAC">RAC 1</span></p>';
+            html += '<p class="mb-2"><strong>New Status:</strong> <span class="status-CNF">CONFIRMED</span></p>';
+            html += '<p class="mb-4"><strong>Allocated:</strong> C1/WS25 (freed berth)</p>';
+            html += '<div class="text-sm text-gray-700">UPDATE ticket_passengers SET current_status = \'CNF\', allocated_coach = \'C1\', allocated_berth_number = \'WS25\' WHERE ticket_passenger_id = 5;</div>';
+            html += '</div>';
+
+            // WL to RAC promotion
+            html += '<div class="promotion-anim border-2 border-yellow-600 rounded-lg p-6 bg-yellow-50" style="animation-delay: 0.3s">';
+            html += '<h3 class="text-xl font-bold text-yellow-700 mb-4">⏳ WL 1 → RAC Promotion</h3>';
+            html += '<p class="mb-2"><strong>PNR:</strong> 2345678904</p>';
+            html += '<p class="mb-2"><strong>Passenger:</strong> Karthik Menon</p>';
+            html += '<p class="mb-2"><strong>Old Status:</strong> <span class="status-WL">WL 1</span></p>';
+            html += '<p class="mb-2"><strong>New Status:</strong> <span class="status-RAC">RAC 1</span></p>';
+            html += '<p class="mb-4"><strong>Queue Updated:</strong> All WL numbers decremented</p>';
+            html += '<div class="text-sm text-gray-700">UPDATE ticket_passengers SET current_status = \'RAC\', rac_or_wl_number = 1 WHERE ticket_passenger_id = 6;</div>';
+            html += '</div>';
+
+            html += '</div>';
+
+            document.getElementById('promotion-log').innerHTML = html;
+
+            // Audit Log Table
+            setTimeout(() => {
+                let auditHtml = '<div class="mt-6 border-2 border-purple-500 rounded-lg p-6 bg-purple-50">';
+                auditHtml += '<h3 class="text-xl font-bold text-purple-700 mb-4">📋 Waitlist Promotion Audit Log</h3>';
+                auditHtml += '<div class="overflow-x-auto"><table class="w-full text-sm">';
+                auditHtml += '<thead class="bg-purple-100"><tr><th class="p-2">Timestamp</th><th>Cancelled PNR</th><th>Freed Berth</th><th>Promoted PNR</th><th>Previous</th><th>New</th></tr></thead>';
+                auditHtml += '<tbody>';
+                auditHtml += '<tr class="border-t"><td class="p-2">' + new Date().toLocaleString() + '</td><td>2345678905</td><td>C1/WS25</td><td>2345678903</td><td>RAC</td><td>CNF</td></tr>';
+                auditHtml += '<tr class="border-t"><td class="p-2">' + new Date().toLocaleString() + '</td><td>-</td><td>-</td><td>2345678904</td><td>WL</td><td>RAC</td></tr>';
+                auditHtml += '</tbody></table></div>';
+                auditHtml += '</div>';
+                document.getElementById('audit-log').innerHTML = auditHtml;
+            }, 1000);
+        }
+
+        // Admin: Load Table Data
+        function loadTableData() {
+            const table = document.getElementById('admin-table').value;
+            let html = '<table class="w-full border text-sm"><thead class="bg-gray-100"><tr>';
+            
+            if (table === 'pnr_bookings') {
+                html += '<th class="p-2 border">PNR</th><th class="p-2 border">User</th><th class="p-2 border">Train</th><th class="p-2 border">Journey Date</th><th class="p-2 border">Status</th><th class="p-2 border">Fare</th></tr></thead><tbody>';
+                dbState.bookings.forEach(b => {
+                    html += '<tr><td class="p-2 border">' + b.pnr + '</td><td class="p-2 border">' + b.user + '</td><td class="p-2 border">' + b.train + '</td><td class="p-2 border">' + b.date + '</td><td class="p-2 border">' + b.status + '</td><td class="p-2 border">₹' + b.fare + '</td></tr>';
+                });
+            } else if (table === 'ticket_passengers') {
+                html += '<th class="p-2 border">ID</th><th class="p-2 border">PNR</th><th class="p-2 border">Name</th><th class="p-2 border">Age</th><th class="p-2 border">Status</th><th class="p-2 border">Coach/Berth</th><th class="p-2 border">RAC/WL#</th></tr></thead><tbody>';
+                dbState.passengers.forEach(p => {
+                    html += '<tr><td class="p-2 border">' + p.id + '</td><td class="p-2 border">' + p.pnr + '</td><td class="p-2 border">' + p.name + '</td><td class="p-2 border">' + p.age + '</td><td class="p-2 border"><span class="status-' + p.status + '">' + p.status + '</span></td><td class="p-2 border">' + (p.coach ? p.coach + '/' + p.berth : '-') + '</td><td class="p-2 border">' + (p.rac_wl || '-') + '</td></tr>';
+                });
+            }
+            
+            html += '</tbody></table>';
+            document.getElementById('table-data').innerHTML = html;
+        }
+
+        // Execute SQL
+        function executeSQL() {
+            const query = document.getElementById('sql-query').value;
+            let result = '<div class="sql-log">';
+            result += '-- Query Executed --<br/>' + query.replace(/\n/g, '<br/>') + '<br/><br/>';
+            result += '-- Results (3 rows) --<br/>';
+            result += '<span class="text-green-400">✓ Query executed successfully in 0.042s</span>';
+            result += '</div>';
+            document.getElementById('sql-result').innerHTML = result;
+        }
+
+        // Load default table on page load
+        window.onload = () => loadTableData();
+    </script>
+</body>
+</html>

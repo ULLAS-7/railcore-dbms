@@ -1,18 +1,3 @@
 {
-  "version": 2,
-  "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/report",
-      "destination": "/PROJECT_REPORT"
-    },
-    {
-      "source": "/slides",
-      "destination": "/PRESENTATION_SLIDES"
-    },
-    {
-      "source": "/dashboard",
-      "destination": "/railcore_dashboard"
-    }
-  ]
+  "version": 2
 }

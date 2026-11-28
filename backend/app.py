@@ -24,8 +24,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.environ.get("RAILCORE_DB_PATH", os.path.join(BASE_DIR, "railcore.db"))
-SANDBOX_DB_PATH = os.environ.get("RAILCORE_SANDBOX_PATH", os.path.join(BASE_DIR, "sandbox.db"))
+_DEFAULT_DB_DIR = "/tmp" if os.environ.get("VERCEL") else BASE_DIR
+DB_PATH = os.environ.get("RAILCORE_DB_PATH", os.path.join(_DEFAULT_DB_DIR, "railcore.db"))
+SANDBOX_DB_PATH = os.environ.get("RAILCORE_SANDBOX_PATH", os.path.join(_DEFAULT_DB_DIR, "sandbox.db"))
 SECRET_KEY = os.environ.get("RAILCORE_SECRET", "railcore-dev-hmac-secret-change-in-prod").encode()
 
 # Ensure database exists on startup

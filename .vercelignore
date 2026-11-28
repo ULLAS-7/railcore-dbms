@@ -1,0 +1,9 @@
+backend/
+server.py
+pyproject.toml
+requirements.txt
+tests/
+*.db
+__pycache__/
+.pytest_cache/
+.hypothesis/

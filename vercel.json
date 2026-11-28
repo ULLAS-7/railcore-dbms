@@ -1,3 +1,9 @@
 {
-  "version": 2
+  "version": 2,
+  "framework": null,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/report", "destination": "/PROJECT_REPORT" },
+    { "source": "/slides", "destination": "/PRESENTATION_SLIDES" }
+  ]
 }

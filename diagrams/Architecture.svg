@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" style="background:#ffffff;font-family:Inter,Arial,sans-serif;">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/></marker></defs>
+<text x="550" y="34" style="font-size:17px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore 3.0 — Three-Tier System Architecture</text>
+<rect x="40" y="80" width="280" height="270" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+<text x="180" y="110" style="font-size:14px;font-weight:700;fill:#0f172a;text-anchor:middle;">1. Presentation Layer</text>
+<text x="180" y="145" style="font-size:12px;fill:#334155;text-anchor:middle;">Passenger Portal (Search, Book, PNR)</text>
+<text x="180" y="175" style="font-size:12px;fill:#334155;text-anchor:middle;">Admin Workspace (CRUD, Charts)</text>
+<text x="180" y="205" style="font-size:12px;fill:#334155;text-anchor:middle;">3-Panel SQL Studio</text>
+<text x="180" y="235" style="font-size:12px;fill:#334155;text-anchor:middle;">DBMS Lab &amp; Concurrency Demo</text>
+<text x="180" y="315" style="font-size:11px;fill:#0f766e;font-weight:600;text-anchor:middle;">HTML5 / Tailwind / sql.js WASM</text>
+<rect x="410" y="80" width="280" height="270" rx="10" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+<text x="550" y="110" style="font-size:14px;font-weight:700;fill:#1e3a8a;text-anchor:middle;">2. Application &amp; Auth API</text>
+<text x="550" y="145" style="font-size:12px;fill:#1e293b;text-anchor:middle;">FastAPI REST Services</text>
+<text x="550" y="175" style="font-size:12px;fill:#1e293b;text-anchor:middle;">HMAC Token &amp; OAuth Demo Auth</text>
+<text x="550" y="205" style="font-size:12px;fill:#1e293b;text-anchor:middle;">RBAC (Public / Passenger / Teacher)</text>
+<text x="550" y="235" style="font-size:12px;fill:#1e293b;text-anchor:middle;">Idempotency &amp; Multi-Thread Test</text>
+<text x="550" y="315" style="font-size:11px;fill:#1d4ed8;font-weight:600;text-anchor:middle;">Python 3.11 / FastAPI / Uvicorn</text>
+<rect x="780" y="80" width="280" height="270" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="920" y="110" style="font-size:14px;font-weight:700;fill:#15803d;text-anchor:middle;">3. Relational Database Engine</text>
+<text x="920" y="145" style="font-size:12px;fill:#14532d;text-anchor:middle;">13 Normalized Tables + 4 Views</text>
+<text x="920" y="175" style="font-size:12px;fill:#14532d;text-anchor:middle;">uq_active_seat_leg Partial Index</text>
+<text x="920" y="205" style="font-size:12px;fill:#14532d;text-anchor:middle;">Auto-Promotion Triggers</text>
+<text x="920" y="235" style="font-size:12px;fill:#14532d;text-anchor:middle;">Isolated DDL Sandbox DB</text>
+<text x="920" y="315" style="font-size:11px;fill:#15803d;font-weight:600;text-anchor:middle;">SQLite 3 / PostgreSQL 14+ Ready</text>
+<line x1="320" y1="215" x2="405" y2="215" stroke="#0f172a" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="690" y1="215" x2="775" y2="215" stroke="#0f172a" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

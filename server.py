@@ -1,30 +1,11 @@
-import http.server
-import socketserver
+"""
+RailCore 3.0 Unified Server Launcher
+Runs the FastAPI + SQLite/PostgreSQL backend and serves the web application on port 8080.
+"""
 import os
-import sys
+import uvicorn
 
-PORT = 8080
-DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=DIRECTORY, **kwargs)
-
-    def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
-        super().end_headers()
-
-if __name__ == '__main__':
-    os.chdir(DIRECTORY)
-    # Allow port reuse
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.ThreadingTCPServer(("", PORT), Handler) as httpd:
-        print(f"RailCore DBMS Dashboard deployed locally at http://localhost:{PORT}")
-        print(f"Serving directory: {DIRECTORY}")
-        sys.stdout.flush()
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\nServer shutting down gracefully.")
-
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"RailCore 3.0 DBMS Platform running at http://localhost:{port}")
+    uvicorn.run("backend.app:app", host="0.0.0.0", port=port, log_level="info")

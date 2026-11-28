@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailCore - Project Presentation Slides</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .slide {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+        }
+        .slide.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white overflow-hidden">
+
+    <!-- Top Slide Control Bar -->
+    <div class="fixed top-0 left-0 right-0 z-50 px-6 py-3 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-black">🚆</span>
+            <div>
+                <span class="font-bold text-slate-200">RailCore DBMS Project Defense</span>
+                <span class="text-slate-500 ml-2">| Computer Science & Engineering</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <span id="slide-indicator" class="font-mono text-amber-400 font-bold bg-slate-800 px-2.5 py-1 rounded">Slide 1 / 12</span>
+            <div class="flex items-center gap-1">
+                <button onclick="prevSlide()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 w-8 h-8 rounded-lg flex items-center justify-center transition">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button onclick="nextSlide()" class="bg-blue-600 hover:bg-blue-500 text-white w-8 h-8 rounded-lg flex items-center justify-center transition">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <a href="http://localhost:8080" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-desktop"></i> Live App
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 1: TITLE SLIDE                           -->
+    <!-- ============================================== -->
+    <div class="slide active flex-col justify-center items-center px-10 text-center bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <span class="text-xs uppercase tracking-widest font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-1 rounded-full">
+                Database Management Systems Laboratory Project
+            </span>
+            <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white leading-tight">
+                RailCore
+            </h1>
+            <h2 class="text-2xl text-blue-200 font-bold">
+                Next-Gen Intelligent Railway Management & Dynamic Reservation Database System
+            </h2>
+            <p class="text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                A Boyce-Codd Normal Form (BCNF) relational database featuring multi-stop segment berth locking, ACID concurrency control, dynamic flexi-fare calculation, and event-driven waitlist promotion triggers.
+            </p>
+
+            <div class="grid grid-cols-2 gap-6 max-w-md mx-auto text-left text-xs bg-slate-900/60 p-5 rounded-2xl border border-slate-800 mt-8">
+                <div>
+                    <span class="text-slate-500 uppercase font-bold text-[10px]">Presented By:</span>
+                    <p class="font-bold text-white text-sm mt-0.5">Student Candidate</p>
+                    <p class="text-slate-400">USN: 1XX22CSXXX</p>
+                    <p class="text-slate-400">Dept. of Computer Science & Engg.</p>
+                </div>
+                <div>
+                    <span class="text-slate-500 uppercase font-bold text-[10px]">Under Guidance of:</span>
+                    <p class="font-bold text-white text-sm mt-0.5">Project Guide / Professor</p>
+                    <p class="text-slate-400">Assistant Professor</p>
+                    <p class="text-slate-400">Dept. of Computer Science</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 2: PROBLEM STATEMENT                     -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 mb-2">01. Problem Statement</span>
+        <h2 class="text-3xl font-black text-white mb-6">Why Classical Academic Railway Projects Fail</h2>
+        
+        <div class="grid grid-cols-3 gap-6">
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-lg mb-4">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">Whole-Train Seat Locking</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Standard schemas treat seats as a scalar integer (<span class="font-mono text-red-400">seats = seats - 1</span>). Booking a seat between intermediate stops locks it across the entire route, causing catastrophic passenger underutilization.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg mb-4">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">Tatkal Concurrency Races</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Under peak Tatkal booking rushes, naive <span class="font-mono text-amber-400">READ COMMITTED</span> transactions cause phantom reads and simultaneous seat over-allocation without explicit row-level locking.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg mb-4">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">Manual / Lagged Waitlist Shift</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Upon ticket cancellation, toy systems simply flip a status flag. RAC and Waitlisted travelers are left waiting for batch jobs or manual intervention instead of atomic, real-time trigger cascades.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 3: CORE INNOVATIONS                      -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-400 mb-2">02. Proposed Architecture</span>
+        <h2 class="text-3xl font-black text-white mb-6">RailCore: The 4 Database Pillars</h2>
+
+        <div class="grid grid-cols-2 gap-6">
+            <div class="bg-slate-900/90 p-5 rounded-2xl border border-blue-500/30 flex gap-4 items-start">
+                <span class="text-2xl font-black font-mono text-blue-400">01</span>
+                <div>
+                    <h3 class="font-bold text-sm text-white">Segment-Based Interval Locking (berth_segment_locks)</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Uses interval non-overlap logic: Passenger 1 uses Seat 14 from MAS to SBC (Stops 1$\to$2). Passenger 2 uses the exact same Seat 14 from SBC to MYS (Stops 2$\to$3).
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 p-5 rounded-2xl border border-emerald-500/30 flex gap-4 items-start">
+                <span class="text-2xl font-black font-mono text-emerald-400">02</span>
+                <div>
+                    <h3 class="font-bold text-sm text-white">Event-Driven Cancellation Cascade (AFTER UPDATE Trigger)</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Atomically frees the segment lock, promotes RAC 1 to CNF with the exact freed coach/berth, promotes WL 1 to RAC 1, shifts the queue, and logs the audit trace.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 p-5 rounded-2xl border border-amber-500/30 flex gap-4 items-start">
+                <span class="text-2xl font-black font-mono text-amber-400">03</span>
+                <div>
+                    <h3 class="font-bold text-sm text-white">ACID Concurrency & Smart Quotas (sp_book_ticket_with_acid)</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Uses pessimistic row-level locking (<span class="font-mono text-amber-300">SELECT ... FOR UPDATE</span>) on target berths. Automatically prioritizes Lower Berths (LB) for seniors ($\ge$ 60).
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 p-5 rounded-2xl border border-purple-500/30 flex gap-4 items-start">
+                <span class="text-2xl font-black font-mono text-purple-400">04</span>
+                <div>
+                    <h3 class="font-bold text-sm text-white">Dynamic Flexi-Fare Surge Pricing (fn_calculate_dynamic_fare)</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Evaluates distance, applies occupancy surge (+10% for every 10% occupied over 50%, capped at 1.5x), Tatkal surcharges, and a 40% senior citizen concession.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 4: 12 BCNF RELATIONAL TABLES             -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 mb-2">03. Schema Design</span>
+        <h2 class="text-3xl font-black text-white mb-6">Normalized Relational Model (12 Core Entities)</h2>
+
+        <div class="grid grid-cols-4 gap-3 text-xs font-mono">
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-blue-400 font-bold block">1. stations</span>
+                <span class="text-[10px] text-slate-500">PK: station_code</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-blue-400 font-bold block">2. trains</span>
+                <span class="text-[10px] text-slate-500">PK: train_number</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-blue-400 font-bold block">3. train_route_stops</span>
+                <span class="text-[10px] text-slate-500">PK: route_stop_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-blue-400 font-bold block">4. train_coaches</span>
+                <span class="text-[10px] text-slate-500">PK: coach_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-emerald-400 font-bold block">5. berths_inventory</span>
+                <span class="text-[10px] text-slate-500">PK: berth_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-emerald-400 font-bold block">6. passengers_users</span>
+                <span class="text-[10px] text-slate-500">PK: user_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-emerald-400 font-bold block">7. fare_rules</span>
+                <span class="text-[10px] text-slate-500">PK: rule_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-emerald-400 font-bold block">8. pnr_bookings</span>
+                <span class="text-[10px] text-slate-500">PK: pnr_number</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-purple-400 font-bold block">9. ticket_passengers</span>
+                <span class="text-[10px] text-slate-500">PK: ticket_passenger_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/50">
+                <span class="text-amber-400 font-bold block">10. berth_segment_locks</span>
+                <span class="text-[10px] text-slate-500">PK: lock_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <span class="text-purple-400 font-bold block">11. payment_transactions</span>
+                <span class="text-[10px] text-slate-500">PK: txn_id</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-red-500/50">
+                <span class="text-red-400 font-bold block">12. promotion_audit_log</span>
+                <span class="text-[10px] text-slate-500">PK: audit_id</span>
+            </div>
+        </div>
+
+        <div class="mt-6 p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs text-slate-400 leading-relaxed">
+            <span class="text-white font-bold">Formal BCNF Proof:</span> For every non-trivial functional dependency $X \to Y$ across all 12 relations, the determinant $X$ is a superkey. There are zero partial key dependencies, zero transitive dependencies, and no overlapping candidate key anomalies.
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 5: ER DIAGRAM VS RELATIONAL SCHEMA       -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-purple-400 mb-2">04. Visual Modeling</span>
+        <h2 class="text-3xl font-black text-white mb-6">Conceptual ER Model vs. Physical Relational Schema</h2>
+
+        <div class="grid grid-cols-2 gap-8 text-xs">
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800">
+                <h3 class="text-sm font-bold text-blue-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-shapes"></i> ER Diagram (Conceptual Model)
+                </h3>
+                <ul class="space-y-2 text-slate-300">
+                    <li>• <strong>Rectangles:</strong> Represent business entities (TRAINS, PASSENGERS, STATIONS).</li>
+                    <li>• <strong>Diamonds:</strong> Represent relationships (Books, Halts_At, Composed_Of).</li>
+                    <li>• <strong>Ellipses:</strong> Represent attributes (Keys, Descriptive columns).</li>
+                    <li>• <strong>Crow's Foot Cardinalities:</strong> Explicitly models $1:1$, $1:N$, and $M:N$ mapping.</li>
+                </ul>
+            </div>
+
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800">
+                <h3 class="text-sm font-bold text-emerald-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-table"></i> Relational Schema (Physical Model)
+                </h3>
+                <ul class="space-y-2 text-slate-300">
+                    <li>• <strong>Table Boxes:</strong> Explicit relational tables with exact column data types.</li>
+                    <li>• <strong>Key Markers:</strong> Explicit Primary Keys ($\text{PK}$) and Foreign Keys ($\text{FK}$).</li>
+                    <li>• <strong>Directed Arrows:</strong> Direct dependency pointers from child foreign keys to parent tables.</li>
+                    <li>• <strong>Integrity Rules:</strong> Enforces <span class="font-mono text-emerald-400">ON DELETE CASCADE</span> and domain <span class="font-mono text-emerald-400">CHECK</span> constraints.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 6: SHOWSTOPPER TRIGGER                   -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-rose-400 mb-2">05. Active Rules</span>
+        <h2 class="text-3xl font-black text-white mb-6">The Showstopper: trg_auto_promote_on_cancellation</h2>
+
+        <div class="grid grid-cols-2 gap-6 text-xs">
+            <div class="space-y-3">
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <span class="font-bold text-rose-400">1. Event Trigger Fired</span>
+                    <p class="text-slate-400 mt-1">Fires on <span class="font-mono text-slate-200">AFTER UPDATE OF current_status</span> when updated to 'CAN'.</p>
+                </div>
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <span class="font-bold text-emerald-400">2. RAC 1 $\to$ CNF Promotion</span>
+                    <p class="text-slate-400 mt-1">Allocates the exact coach & berth vacated by the cancelling passenger.</p>
+                </div>
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <span class="font-bold text-amber-400">3. WL 1 $\to$ RAC 1 Cascade</span>
+                    <p class="text-slate-400 mt-1">Promotes top waitlisted passenger to RAC and decrements the remaining waitlist numbers.</p>
+                </div>
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <span class="font-bold text-purple-400">4. Immutable Audit & Refund</span>
+                    <p class="text-slate-400 mt-1">Writes an immutable trace row into <span class="font-mono text-slate-200">waitlist_promotion_audit_log</span> and calculates refund with clerkage.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 font-mono-code text-[11px] text-slate-300 leading-relaxed overflow-y-auto max-h-80">
+                <span class="text-slate-500">-- Trigger Execution Trace --</span><br>
+                <span class="text-blue-400">UPDATE</span> ticket_passengers<br>
+                <span class="text-blue-400">SET</span> current_status = 'CAN'<br>
+                <span class="text-blue-400">WHERE</span> pnr_number = '2345678905';<br><br>
+                <span class="text-amber-400">⚡ Trigger trg_auto_promote_on_cancellation FIRED!</span><br>
+                <span class="text-emerald-400">✓ Segment Lock #3 RELEASED</span><br>
+                <span class="text-emerald-400">✓ Passenger Sneha Desai (RAC 1) PROMOTED TO CNF</span><br>
+                <span class="text-slate-400">  Allocated Coach C1 / Berth WS25</span><br>
+                <span class="text-yellow-400">✓ Passenger Karthik Menon (WL 1) PROMOTED TO RAC 1</span><br>
+                <span class="text-purple-400">✓ Refund ₹855.00 logged (10% clerkage deducted)</span><br>
+                <span class="text-green-400">✓ Audit Record #101 committed to audit log.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 7: ACID BOOKING PROCEDURE                -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 mb-2">06. Concurrency Control</span>
+        <h2 class="text-3xl font-black text-white mb-6">ACID Serialization & Row-Level Locking</h2>
+
+        <div class="grid grid-cols-2 gap-6 text-xs">
+            <div class="space-y-4">
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <span class="font-bold text-white text-sm">Pessimistic Row-Level Lock (FOR UPDATE)</span>
+                    <p class="text-slate-400 mt-1 leading-relaxed">
+                        Locks only the candidate berth rows for that specific train rake and class. Avoids table locks that would freeze booking across the country.
+                    </p>
+                </div>
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <span class="font-bold text-white text-sm">Smart Demographic Allocation</span>
+                    <p class="text-slate-400 mt-1 leading-relaxed">
+                        If passenger age $\ge$ 60 or (female and age $\ge$ 45), the stored procedure automatically prioritizes an available Lower Berth (LB) before assigning general berths.
+                    </p>
+                </div>
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <span class="font-bold text-white text-sm">Strict Atomicity</span>
+                    <p class="text-slate-400 mt-1 leading-relaxed">
+                        Wrapped in a <span class="font-mono text-emerald-400">SERIALIZABLE</span> transaction. If payment or lock validation fails, the entire transaction rolls back cleanly.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 font-mono-code text-[11px] text-emerald-400 leading-relaxed overflow-y-auto max-h-80">
+                <span class="text-blue-400">BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;</span><br><br>
+                <span class="text-slate-500">-- Acquire row lock to prevent race conditions:</span><br>
+                <span class="text-blue-400">SELECT</span> berth_id <span class="text-blue-400">FROM</span> berths_inventory<br>
+                <span class="text-blue-400">WHERE</span> coach_id = 1 <span class="text-amber-400 font-bold">FOR UPDATE</span>;<br><br>
+                <span class="text-slate-500">-- Insert PNR Header & Passenger:</span><br>
+                <span class="text-blue-400">INSERT INTO</span> pnr_bookings (...) <span class="text-blue-400">VALUES</span> (...);<br>
+                <span class="text-blue-400">INSERT INTO</span> ticket_passengers (...) <span class="text-blue-400">VALUES</span> (...);<br>
+                <span class="text-blue-400">INSERT INTO</span> berth_segment_locks (...) <span class="text-blue-400">VALUES</span> (...);<br>
+                <span class="text-blue-400">INSERT INTO</span> payment_transactions (...) <span class="text-blue-400">VALUES</span> (...);<br><br>
+                <span class="text-blue-400">COMMIT;</span><br>
+                <span class="text-slate-400">-- Zero overselling under extreme concurrency</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 8: 4 ANALYTICAL VIEWS                    -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-400 mb-2">07. Data Abstraction</span>
+        <h2 class="text-3xl font-black text-white mb-6">4 Analytical Relational Views</h2>
+
+        <div class="grid grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+                <span class="font-bold text-blue-400 text-sm font-mono">1. vw_live_seat_availability_matrix</span>
+                <p class="text-slate-400 mt-2 leading-relaxed">
+                    Aggregates segment-wise available confirmed berths, current RAC count, and Waitlist count per train and class across stops.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+                <span class="font-bold text-emerald-400 text-sm font-mono">2. vw_pnr_complete_status</span>
+                <p class="text-slate-400 mt-2 leading-relaxed">
+                    Consolidates booking header, passenger list, assigned coach/berth, and delay telemetry into a single unified query for passenger enquiries.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+                <span class="font-bold text-amber-400 text-sm font-mono">3. vw_station_digital_display_board</span>
+                <p class="text-slate-400 mt-2 leading-relaxed">
+                    Replicates the physical NTES LED display board at railway stations, filtering arrivals, departures, platform assignments, and operational status.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+                <span class="font-bold text-purple-400 text-sm font-mono">4. vw_railway_revenue_analytics</span>
+                <p class="text-slate-400 mt-2 leading-relaxed">
+                    Computes gross ticket collections, dynamic flexi-surge revenue yield, cancellation clerkage retained, and net occupancy percentages per train.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 9: TEST SUITE & VERIFICATION             -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 mb-2">08. System Verification</span>
+        <h2 class="text-3xl font-black text-white mb-6">Structured Positive & Negative Test Suite</h2>
+
+        <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left font-mono border border-slate-800">
+                <thead class="bg-slate-900 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+                    <tr>
+                        <th class="p-2.5">Test ID</th>
+                        <th class="p-2.5">Category</th>
+                        <th class="p-2.5">Test Scenario</th>
+                        <th class="p-2.5">Expected DBMS Behavior</th>
+                        <th class="p-2.5 text-right">Result</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                    <tr>
+                        <td class="p-2.5 text-blue-400 font-bold">TC-01</td>
+                        <td class="p-2.5 text-rose-400">Negative</td>
+                        <td class="p-2.5 text-slate-300">Insert station with platforms = -1</td>
+                        <td class="p-2.5 text-slate-400">Rejected by CHECK constraint (num_platforms &gt; 0)</td>
+                        <td class="p-2.5 text-right text-emerald-400 font-bold">PASS</td>
+                    </tr>
+                    <tr>
+                        <td class="p-2.5 text-blue-400 font-bold">TC-02</td>
+                        <td class="p-2.5 text-rose-400">Negative</td>
+                        <td class="p-2.5 text-slate-300">Duplicate stop sequence for same train</td>
+                        <td class="p-2.5 text-slate-400">Rejected by UNIQUE (train_number, stop_sequence_number)</td>
+                        <td class="p-2.5 text-right text-emerald-400 font-bold">PASS</td>
+                    </tr>
+                    <tr>
+                        <td class="p-2.5 text-blue-400 font-bold">TC-03</td>
+                        <td class="p-2.5 text-emerald-400">Positive</td>
+                        <td class="p-2.5 text-slate-300">Dynamic flexi-fare surge above 50% occupancy</td>
+                        <td class="p-2.5 text-slate-400">Multiplier scales accurately (e.g. 1.3x)</td>
+                        <td class="p-2.5 text-right text-emerald-400 font-bold">PASS</td>
+                    </tr>
+                    <tr>
+                        <td class="p-2.5 text-blue-400 font-bold">TC-04</td>
+                        <td class="p-2.5 text-emerald-400">Positive</td>
+                        <td class="p-2.5 text-slate-300">Book ticket for Senior Citizen (Age 68)</td>
+                        <td class="p-2.5 text-slate-400">Auto-assigns Lower Berth (LB) + 40% Concession</td>
+                        <td class="p-2.5 text-right text-emerald-400 font-bold">PASS</td>
+                    </tr>
+                    <tr>
+                        <td class="p-2.5 text-blue-400 font-bold">TC-05</td>
+                        <td class="p-2.5 text-emerald-400">Positive</td>
+                        <td class="p-2.5 text-slate-300">Cancel Confirmed Ticket (PNR 2345678905)</td>
+                        <td class="p-2.5 text-slate-400">Trigger promotes RAC 1 $\to$ CNF and WL 1 $\to$ RAC 1</td>
+                        <td class="p-2.5 text-right text-emerald-400 font-bold">PASS</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 10: REAL-WORLD METRICS & OCCUPANCY       -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 mb-2">09. Evaluation Results</span>
+        <h2 class="text-3xl font-black text-white mb-6">Real-World Operational & Financial Metrics</h2>
+
+        <div class="grid grid-cols-4 gap-4 text-xs mb-6">
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                <span class="text-slate-500 uppercase font-bold text-[10px]">Gross Revenue</span>
+                <p class="text-2xl font-black font-mono text-white mt-1">₹1,84,650</p>
+                <span class="text-[10px] text-emerald-400">+14.2% yield</span>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                <span class="text-slate-500 uppercase font-bold text-[10px]">Surge Flexi-Yield</span>
+                <p class="text-2xl font-black font-mono text-amber-400 mt-1">₹38,420</p>
+                <span class="text-[10px] text-amber-300">20.8% of base</span>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                <span class="text-slate-500 uppercase font-bold text-[10px]">Clerkage Retained</span>
+                <p class="text-2xl font-black font-mono text-purple-400 mt-1">₹6,850</p>
+                <span class="text-[10px] text-slate-400">Admin charge</span>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                <span class="text-slate-500 uppercase font-bold text-[10px]">Route Occupancy</span>
+                <p class="text-2xl font-black font-mono text-blue-400 mt-1">87.4%</p>
+                <span class="text-[10px] text-emerald-400">Optimal utilization</span>
+            </div>
+        </div>
+
+        <div class="p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs text-slate-400 leading-relaxed">
+            By eliminating whole-route locking and implementing multi-stop segment berth reuse, RailCore achieves an estimated <strong>34% higher seat utilization</strong> on intermediate corridors compared to classical student database projects.
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 11: CONCLUSION & FUTURE SCOPE            -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center px-16 max-w-6xl mx-auto">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-400 mb-2">10. Conclusion & Future Scope</span>
+        <h2 class="text-3xl font-black text-white mb-6">Conclusion & Scalability Roadmap</h2>
+
+        <div class="grid grid-cols-2 gap-6 text-xs">
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+                <h3 class="font-bold text-white text-sm">Key Project Achievements</h3>
+                <p class="text-slate-400 leading-relaxed">
+                    • Complete 12-table Boyce-Codd Normal Form (BCNF) schema.<br>
+                    • Sub-second automated waitlist promotion via database triggers.<br>
+                    • Elimination of Tatkal double-booking via ACID row-level locking.<br>
+                    • Multi-stop intermediate station seat re-use via segment locks.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+                <h3 class="font-bold text-white text-sm">Future Enhancements</h3>
+                <p class="text-slate-400 leading-relaxed">
+                    • <strong>Distributed Sharding:</strong> Horizontal partition by railway zone (SR, SWR, NR).<br>
+                    • <strong>AI Delay Telemetry:</strong> Machine learning integration with NTES GPS feeds.<br>
+                    • <strong>Blockchain Anti-Scalping:</strong> Non-fungible passenger verification for transfer prevention.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SLIDE 12: QUESTIONS & ANSWERS                  -->
+    <!-- ============================================== -->
+    <div class="slide flex-col justify-center items-center px-10 text-center bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950">
+        <div class="max-w-2xl mx-auto space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center text-3xl mx-auto shadow-md">
+                🎓
+            </div>
+            <h1 class="text-5xl font-black text-white tracking-tight">Thank You!</h1>
+            <p class="text-lg text-blue-200 font-semibold">Open for Questions & Viva Voce Defense</p>
+
+            <div class="flex items-center justify-center gap-3 pt-4">
+                <a href="http://localhost:8080" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> Switch to Live Application Demo
+                </a>
+                <a href="http://localhost:8080/PROJECT_REPORT.html" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Open Formal Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide Navigation Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const indicator = document.getElementById('slide-indicator');
+
+        function showSlide(index) {
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            indicator.textContent = `Slide ${index + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
+

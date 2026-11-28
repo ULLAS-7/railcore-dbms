@@ -1,406 +1,2020 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RailCore - Interactive Railway Management Dashboard</title>
+    <title>RailCore: Next-Gen Railway DBMS Platform</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .tab-button.active { @apply bg-blue-600 text-white; }
-        .tab-button { @apply px-6 py-3 font-semibold rounded-t-lg transition-all; }
-        .status-CNF { @apply bg-green-100 text-green-800 px-2 py-1 rounded; }
-        .status-RAC { @apply bg-yellow-100 text-yellow-800 px-2 py-1 rounded; }
-        .status-WL { @apply bg-red-100 text-red-800 px-2 py-1 rounded; }
-        .status-CAN { @apply bg-gray-100 text-gray-800 px-2 py-1 rounded; }
-        .surge-badge { @apply ml-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full animate-pulse; }
-        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        .promotion-anim { animation: slideIn 0.5s ease-out; }
-        .sql-log { @apply bg-gray-900 text-green-400 p-4 rounded font-mono text-sm overflow-auto max-h-96; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .tab-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-btn:hover:not(.active) {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .status-badge {
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-CNF { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .status-RAC { background-color: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+        .status-WL  { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .status-CAN { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+
+        .led-board {
+            background-color: #0b0f19;
+            color: #fbbf24;
+            font-family: 'JetBrains Mono', monospace;
+            border: 3px solid #1e293b;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 25px rgba(0,0,0,0.5);
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+        }
+        .pulse-trigger {
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes cardPromote {
+            0% { transform: scale(0.96); opacity: 0.5; }
+            50% { transform: scale(1.03); background-color: #ecfdf5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .anim-promoted {
+            animation: cardPromote 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
     </style>
 </head>
-<body class="bg-gray-50">
-    <div class="container mx-auto p-6">
-        <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-8 rounded-lg shadow-xl mb-6">
-            <h1 class="text-4xl font-bold mb-2">🚂 RailCore Railway Management System</h1>
-            <p class="text-blue-100">Advanced Database Management with Real-Time Waitlist Promotion</p>
-        </div>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-        <!-- Tab Navigation -->
-        <div class="flex space-x-2 mb-4">
-            <button class="tab-button active" onclick="showTab('search')">🔍 Train Search</button>
-            <button class="tab-button" onclick="showTab('booking')">🎫 Book Ticket</button>
-            <button class="tab-button" onclick="showTab('cancel')">❌ Cancellation Trigger</button>
-            <button class="tab-button" onclick="showTab('admin')">⚙️ Admin Inspector</button>
-        </div>
-
-        <!-- Tab 1: Train Search & Availability -->
-        <div id="tab-search" class="tab-content">
-            <div class="bg-white p-6 rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold mb-4">Live Train Search & Seat Availability</h2>
-                
-                <div class="grid grid-cols-3 gap-4 mb-6">
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white shadow-xl border-b border-blue-800/40 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 bg-gradient-to-tr from-amber-400 to-amber-200 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 text-2xl font-black">
+                        🚆
+                    </div>
                     <div>
-                        <label class="block font-semibold mb-2">From Station</label>
-                        <select id="from-station" class="w-full p-2 border rounded">
-                            <option value="MAS">MGR Chennai Central (MAS)</option>
-                            <option value="SBC">KSR Bengaluru (SBC)</option>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-black tracking-tight text-white">RailCore</span>
+                            <span class="text-xs bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded font-mono font-semibold">DBMS Engine v2.4</span>
+                            <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded flex items-center gap-1 font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live System
+                            </span>
+                        </div>
+                        <p class="text-xs text-blue-200/80">Next-Gen Intelligent Railway Management & Dynamic Reservation Database System</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="resetDbState()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left text-amber-400"></i> Reset State
+                    </button>
+                    <a href="PROJECT_REPORT.html" target="_blank" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> PDF Report
+                    </a>
+                    <a href="PRESENTATION_SLIDES.html" target="_blank" class="text-xs bg-purple-600 hover:bg-purple-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-person-chalkboard"></i> Slides
+                    </a>
+                    <a href="PROJECT_REPORT.md" target="_blank" class="text-xs bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-lines"></i> Report (MD)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tab Navigation Bar -->
+            <div class="flex space-x-1 mt-4 overflow-x-auto pb-1 text-xs sm:text-sm font-semibold border-t border-blue-900/60 pt-2">
+                <button class="tab-btn active px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap" onclick="switchTab('search')">
+                    <i class="fa-solid fa-magnifying-glass"></i> Train Search & Availability
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('booking')">
+                    <i class="fa-solid fa-ticket"></i> Smart ACID Booking
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('cancel')">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> Cancellation Trigger Visualizer
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('pnr')">
+                    <i class="fa-solid fa-receipt"></i> PNR Status Enquiry
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('display')">
+                    <i class="fa-solid fa-tv"></i> Live Station Display
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('chart')">
+                    <i class="fa-solid fa-clipboard-check"></i> Chart Preparation
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('analytics')">
+                    <i class="fa-solid fa-chart-line"></i> Revenue Analytics
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('er-diagram')">
+                    <i class="fa-solid fa-diagram-project"></i> Schema & ER Model
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('admin')">
+                    <i class="fa-solid fa-terminal text-emerald-400"></i> SQL Admin Console
+                </button>
+                <button class="tab-btn px-3.5 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap text-slate-300" onclick="switchTab('viva')">
+                    <i class="fa-solid fa-graduation-cap text-amber-300"></i> Viva Guide
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex-1 w-full">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: TRAIN SEARCH & SEGMENT AVAILABILITY -->
+        <!-- ========================================== -->
+        <div id="tab-search" class="tab-pane">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-route text-blue-600"></i> Dynamic Train Search & Segment Inventory Matrix
+                        </h2>
+                        <p class="text-xs text-slate-500">Live query evaluating <span class="font-mono text-blue-600">vw_live_seat_availability_matrix</span> with distance and dynamic flexi-fare surge scaling</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-info-circle text-blue-500"></i>
+                        <span>Dynamic Flexi-Fare activates above 50% occupancy (up to 1.5x)</span>
+                    </div>
+                </div>
+
+                <!-- Search Filters -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">From Station</label>
+                        <select id="search-from" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="MAS" selected>MGR Chennai Central (MAS)</option>
+                            <option value="SBC">KSR Bengaluru City (SBC)</option>
                             <option value="MYS">Mysuru Jn (MYS)</option>
                             <option value="YPR">Yesvantpur (YPR)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-2">To Station</label>
-                        <select id="to-station" class="w-full p-2 border rounded">
-                            <option value="MYS">Mysuru Jn (MYS)</option>
-                            <option value="MAS">MGR Chennai Central (MAS)</option>
-                            <option value="SBC">KSR Bengaluru (SBC)</option>
                             <option value="NDLS">New Delhi (NDLS)</option>
+                            <option value="CSMT">Mumbai CSMT (CSMT)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold mb-2">Journey Date</label>
-                        <input type="date" id="journey-date" class="w-full p-2 border rounded" />
-                    </div>
-                </div>
-                
-                <button onclick="searchTrains()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700">
-                    Search Trains
-                </button>
-
-                <div id="search-results" class="mt-6"></div>
-            </div>
-        </div>
-
-        <!-- Tab 2: Book Ticket -->
-        <div id="tab-booking" class="tab-content hidden">
-            <div class="bg-white p-6 rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold mb-4">Smart PNR Booking Simulator</h2>
-                <p class="text-gray-600 mb-4">Demonstrates automatic Lower Berth allocation for seniors (age ≥60) and ladies (age ≥45)</p>
-                
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label class="block font-semibold mb-2">Passenger Name</label>
-                        <input type="text" id="pass-name" class="w-full p-2 border rounded" placeholder="Enter name" />
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-2">Age</label>
-                        <input type="number" id="pass-age" class="w-full p-2 border rounded" placeholder="Age" />
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-2">Gender</label>
-                        <select id="pass-gender" class="w-full p-2 border rounded">
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">To Station</label>
+                        <select id="search-to" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="MYS" selected>Mysuru Jn (MYS)</option>
+                            <option value="SBC">KSR Bengaluru City (SBC)</option>
+                            <option value="MAS">MGR Chennai Central (MAS)</option>
+                            <option value="NDLS">New Delhi (NDLS)</option>
+                            <option value="CSMT">Mumbai CSMT (CSMT)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold mb-2">Berth Preference</label>
-                        <select id="pass-berth" class="w-full p-2 border rounded">
-                            <option value="LB">Lower Berth (LB)</option>
-                            <option value="MB">Middle Berth (MB)</option>
-                            <option value="UB">Upper Berth (UB)</option>
-                            <option value="WS">Window Seat (WS)</option>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Journey Date</label>
+                        <input type="date" id="search-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Travel Class</label>
+                        <select id="search-class" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="ALL">All Classes (1A, 2A, 3A, CC, EC, SL)</option>
+                            <option value="CC" selected>AC Chair Car (CC)</option>
+                            <option value="EC">Executive Chair Car (EC)</option>
+                            <option value="2A">AC 2-Tier (2A)</option>
+                            <option value="3A">AC 3-Tier (3A)</option>
                         </select>
                     </div>
                 </div>
 
-                <button onclick="bookTicket()" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700">
-                    Book Ticket with ACID Transaction
-                </button>
-
-                <div id="booking-result" class="mt-6"></div>
-            </div>
-        </div>
-
-        <!-- Tab 3: Cancellation & Auto-Promotion Trigger -->
-        <div id="tab-cancel" class="tab-content hidden">
-            <div class="bg-white p-6 rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold mb-4">🎯 Live Cancellation & Waitlist Promotion Visualizer</h2>
-                <p class="text-gray-600 mb-4">Click to cancel a confirmed booking and watch automatic RAC→CNF and WL→RAC promotion!</p>
-
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="border-2 border-green-500 rounded-lg p-4">
-                        <h3 class="font-bold text-lg mb-3">✅ Confirmed Ticket (Will Cancel)</h3>
-                        <div class="bg-green-50 p-3 rounded">
-                            <p><strong>PNR:</strong> 2345678905</p>
-                            <p><strong>Passenger:</strong> Arun Kumar</p>
-                            <p><strong>Status:</strong> <span class="status-CNF">CNF</span></p>
-                            <p><strong>Coach/Berth:</strong> C1/WS25</p>
-                        </div>
-                    </div>
-
-                    <div class="border-2 border-yellow-500 rounded-lg p-4">
-                        <h3 class="font-bold text-lg mb-3">⏳ RAC 1 (Will get CNF)</h3>
-                        <div class="bg-yellow-50 p-3 rounded">
-                            <p><strong>PNR:</strong> 2345678903</p>
-                            <p><strong>Passenger:</strong> Sneha Desai</p>
-                            <p><strong>Status:</strong> <span class="status-RAC">RAC 1</span></p>
-                            <p><strong>Coach/Berth:</strong> Unallocated</p>
-                        </div>
-                    </div>
-
-                    <div class="border-2 border-red-500 rounded-lg p-4">
-                        <h3 class="font-bold text-lg mb-3">⏰ WL 1 (Will get RAC)</h3>
-                        <div class="bg-red-50 p-3 rounded">
-                            <p><strong>PNR:</strong> 2345678904</p>
-                            <p><strong>Passenger:</strong> Karthik Menon</p>
-                            <p><strong>Status:</strong> <span class="status-WL">WL 1</span></p>
-                            <p><strong>Coach/Berth:</strong> Unallocated</p>
-                        </div>
-                    </div>
-                </div>
-
-                <button onclick="simulateCancellation()" class="mt-6 bg-red-600 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-red-700">
-                    🔥 Cancel Ticket & Trigger Auto-Promotion
-                </button>
-
-                <div id="promotion-log" class="mt-6"></div>
-                <div id="audit-log" class="mt-6"></div>
-            </div>
-        </div>
-
-        <!-- Tab 4: Admin Database Inspector -->
-        <div id="tab-admin" class="tab-content hidden">
-            <div class="bg-white p-6 rounded-lg shadow-lg">
-                <h2 class="text-2xl font-bold mb-4">Admin Database Inspector</h2>
-                
-                <div class="mb-6">
-                    <label class="block font-semibold mb-2">Select Table/View</label>
-                    <select id="admin-table" onchange="loadTableData()" class="w-full p-2 border rounded">
-                        <option value="pnr_bookings">pnr_bookings</option>
-                        <option value="ticket_passengers">ticket_passengers</option>
-                        <option value="vw_pnr_complete_status">vw_pnr_complete_status (View)</option>
-                        <option value="vw_railway_revenue_analytics">vw_railway_revenue_analytics (View)</option>
-                        <option value="waitlist_promotion_audit_log">waitlist_promotion_audit_log</option>
-                    </select>
-                </div>
-
-                <div id="table-data" class="overflow-x-auto"></div>
-
-                <div class="mt-6">
-                    <h3 class="font-bold text-lg mb-2">SQL Console</h3>
-                    <textarea id="sql-query" class="w-full p-3 border rounded font-mono text-sm h-32" placeholder="Enter SQL query...">SELECT * FROM vw_pnr_complete_status LIMIT 10;</textarea>
-                    <button onclick="executeSQL()" class="mt-2 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
-                        Execute Query
+                <div class="flex items-center justify-between">
+                    <button onclick="renderTrainSearchResults()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search Available Trains & Fares
                     </button>
-                    <div id="sql-result" class="mt-4"></div>
+                    <span id="search-count-badge" class="text-xs font-semibold text-slate-500">Showing 4 trains on this corridor</span>
+                </div>
+            </div>
+
+            <!-- Search Results Container -->
+            <div id="search-results-list" class="space-y-4"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: SMART PNR BOOKING SIMULATOR (ACID)  -->
+        <!-- ========================================== -->
+        <div id="tab-booking" class="tab-pane hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Booking Form -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-ticket text-emerald-600"></i> Smart PNR Booking Simulator
+                            </h2>
+                            <p class="text-xs text-slate-500">Executes <span class="font-mono text-emerald-600">sp_book_ticket_with_acid</span> with row-level locks & demographic Lower Berth allocation</p>
+                        </div>
+                        <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-mono font-bold">
+                            ACID SERIALIZABLE
+                        </span>
+                    </div>
+
+                    <!-- Priority Notification Callout -->
+                    <div id="booking-priority-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl mb-5 text-xs text-amber-900 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-amber-600 text-base mt-0.5"></i>
+                        <div>
+                            <span class="font-bold">Smart Demographic Quota Triggered!</span>
+                            <p id="booking-priority-text" class="text-amber-800 mt-0.5">Senior citizen detected (Age $\ge$ 60). System will automatically prioritize an available Lower Berth (LB).</p>
+                        </div>
+                    </div>
+
+                    <!-- Train & Travel Form -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Select Train</label>
+                            <select id="book-train" onchange="updateBookingFarePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                                <option value="20607" selected>20607 - MAS-MYS Vande Bharat</option>
+                                <option value="12028">12028 - SBC-MAS Shatabdi</option>
+                                <option value="12627">12627 - Karnataka Express</option>
+                                <option value="22691">22691 - Bengaluru Rajdhani</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Class</label>
+                            <select id="book-class" onchange="updateBookingFarePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                                <option value="CC" selected>AC Chair Car (CC)</option>
+                                <option value="EC">Exec Chair Car (EC)</option>
+                                <option value="2A">AC 2-Tier (2A)</option>
+                                <option value="3A">AC 3-Tier (3A)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Quota</label>
+                            <select id="book-quota" onchange="updateBookingFarePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                                <option value="GN" selected>General Quota (GN)</option>
+                                <option value="TQ">Tatkal Quota (TQ)</option>
+                                <option value="SS">Senior Citizen (SS)</option>
+                                <option value="LD">Ladies Quota (LD)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Boarding Station</label>
+                            <select id="book-from" onchange="updateBookingFarePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                                <option value="MAS" selected>MGR Chennai Central (MAS)</option>
+                                <option value="SBC">KSR Bengaluru City (SBC)</option>
+                                <option value="MYS">Mysuru Jn (MYS)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Destination Station</label>
+                            <select id="book-to" onchange="updateBookingFarePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                                <option value="MYS" selected>Mysuru Jn (MYS)</option>
+                                <option value="SBC">KSR Bengaluru City (SBC)</option>
+                                <option value="MAS">MGR Chennai Central (MAS)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Passenger Details Box -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-5">
+                        <h3 class="text-xs font-bold uppercase text-slate-700 tracking-wider mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-user text-blue-600"></i> Primary Passenger Information
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-slate-500 mb-1">Full Name</label>
+                                <input type="text" id="book-pass-name" value="Dr. C. V. Raman" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Age</label>
+                                <input type="number" id="book-pass-age" value="68" min="1" max="110" oninput="checkDemographicRules()" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Gender</label>
+                                <select id="book-pass-gender" onchange="checkDemographicRules()" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Male" selected>Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Berth Preference</label>
+                                <select id="book-pass-berth" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-500">
+                                    <option value="LB">Lower Berth (LB)</option>
+                                    <option value="WS" selected>Window Seat (WS)</option>
+                                    <option value="MB">Middle Berth (MB)</option>
+                                    <option value="UB">Upper Berth (UB)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Payment Method</label>
+                                <select id="book-payment-method" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-500">
+                                    <option value="UPI" selected>UPI (GPay / PhonePe / Paytm)</option>
+                                    <option value="Credit_Card">Credit / Debit Card</option>
+                                    <option value="NetBanking">Net Banking</option>
+                                    <option value="IRCTC_Wallet">IRCTC e-Wallet</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="executeBooking()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-lock"></i> Book Ticket with ACID Transaction (sp_book_ticket_with_acid)
+                    </button>
+                </div>
+
+                <!-- Right: Live Fare Engine & Transaction Inspector -->
+                <div class="space-y-5">
+                    <!-- Dynamic Fare Breakdown Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-5 shadow-md border border-slate-800">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+                            <span class="text-xs uppercase tracking-wider text-blue-300 font-bold">Dynamic Fare Breakdown</span>
+                            <span class="text-xs bg-amber-400 text-slate-950 font-mono font-bold px-2 py-0.5 rounded" id="fare-surge-badge">Surge 1.0x</span>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-300">
+                                <span>Base Distance Fare (<span id="fare-dist">496</span> km):</span>
+                                <span class="font-mono font-semibold" id="fare-base-amt">₹694.40</span>
+                            </div>
+                            <div class="flex justify-between text-slate-300">
+                                <span>Reservation & Superfast Surcharge:</span>
+                                <span class="font-mono font-semibold" id="fare-surcharges">₹85.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-300">
+                                <span>Dynamic Surge Added:</span>
+                                <span class="font-mono font-semibold text-amber-300" id="fare-surge-amt">₹0.00</span>
+                            </div>
+                            <div class="flex justify-between text-emerald-400" id="fare-discount-row">
+                                <span>Senior Citizen Concession (40%):</span>
+                                <span class="font-mono font-semibold" id="fare-discount-amt">- ₹311.76</span>
+                            </div>
+                            <div class="flex justify-between text-slate-300">
+                                <span>GST (5% on AC):</span>
+                                <span class="font-mono font-semibold" id="fare-gst-amt">₹23.38</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-700 flex justify-between items-baseline text-white">
+                                <span class="font-bold text-sm">Total Payable:</span>
+                                <span class="text-2xl font-black font-mono text-emerald-400" id="fare-total-amt">₹491.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Execution Log -->
+                    <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 border border-slate-800 shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-code text-emerald-400"></i> ACID Transaction Stream
+                            </span>
+                            <span class="text-[10px] bg-slate-800 text-emerald-400 px-2 py-0.5 rounded font-mono">SERIALIZABLE</span>
+                        </div>
+                        <div id="booking-sql-log" class="font-mono-code text-[11px] text-emerald-400/90 bg-slate-950 p-3 rounded-lg overflow-y-auto max-h-56 leading-relaxed border border-slate-800">
+                            -- Ready for transaction --<br>
+                            Click 'Book Ticket' to execute sp_book_ticket_with_acid
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Output Modal/Card -->
+            <div id="booking-confirmation-container" class="mt-6"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: CANCELLATION TRIGGER VISUALIZER     -->
+        <!-- ========================================== -->
+        <div id="tab-cancel" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl font-bold text-slate-900">
+                                ⚡ The Showstopper Trigger: Auto-Promote on Cancellation
+                            </h2>
+                            <span class="text-xs bg-red-100 text-red-700 border border-red-300 px-2.5 py-0.5 rounded-full font-mono font-bold">
+                                trg_auto_promote_on_cancellation
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Demonstrates real-time event-driven cascade: <span class="font-semibold text-slate-700">CNF Cancelled $\to$ Segment Lock Released $\to$ RAC 1 Promoted to CNF $\to$ WL 1 Promoted to RAC $\to$ Audit Trace Written</span>
+                        </p>
+                    </div>
+
+                    <button onclick="executeSimulatedCancellation()" class="pulse-trigger bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-red-600/30 transition flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-fire text-amber-300"></i> Cancel Confirmed Ticket & Fire Trigger
+                    </button>
+                </div>
+
+                <!-- 3 Live Passenger State Cards (Before & After) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
+                    <!-- Passenger 1: The Confirmed Canceller -->
+                    <div id="card-cancelled" class="border-2 border-emerald-500 rounded-2xl p-5 bg-emerald-50/40 relative overflow-hidden transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i> Confirmed Ticket
+                            </span>
+                            <span id="badge-cancelled-status" class="status-badge status-CNF">CNF</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700">
+                            <p><strong>PNR:</strong> <span class="font-mono text-slate-900 font-bold" id="txt-cancelled-pnr">2345678905</span></p>
+                            <p><strong>Passenger:</strong> <span id="txt-cancelled-name">Arun Kumar</span> (Age 33, M)</p>
+                            <p><strong>Train / Date:</strong> 20607 MAS-MYS (Tomorrow)</p>
+                            <p><strong>Allocated Berth:</strong> <span class="font-mono font-bold text-emerald-800" id="txt-cancelled-berth">Coach C1 / Berth WS25</span></p>
+                            <p><strong>Segment:</strong> MAS (Seq 1) $\to$ MYS (Seq 4)</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-emerald-200/60 text-[11px] text-emerald-700 flex justify-between">
+                            <span>Status: Active Segment Lock</span>
+                            <span class="font-semibold" id="txt-cancelled-refund-tag">Fare: ₹950.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Passenger 2: RAC 1 (Gets Promoted to CNF) -->
+                    <div id="card-promoted-rac" class="border-2 border-amber-500 rounded-2xl p-5 bg-amber-50/40 relative overflow-hidden transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock text-amber-600"></i> Top RAC Passenger
+                            </span>
+                            <span id="badge-rac-status" class="status-badge status-RAC">RAC 1</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700">
+                            <p><strong>PNR:</strong> <span class="font-mono text-slate-900 font-bold" id="txt-rac-pnr">2345678903</span></p>
+                            <p><strong>Passenger:</strong> <span id="txt-rac-name">Sneha Desai</span> (Age 32, F)</p>
+                            <p><strong>Train / Date:</strong> 20607 MAS-MYS (Tomorrow)</p>
+                            <p><strong>Allocated Berth:</strong> <span class="font-mono font-bold text-amber-800" id="txt-rac-berth">Unallocated (Standing in Queue)</span></p>
+                            <p><strong>Segment:</strong> MAS (Seq 1) $\to$ SBC (Seq 3)</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-200/60 text-[11px] text-amber-800 flex justify-between">
+                            <span id="txt-rac-footer-left">Priority: #1 in RAC Queue</span>
+                            <span class="font-semibold text-amber-700" id="txt-rac-footer-right">Awaiting Berth Vacancy</span>
+                        </div>
+                    </div>
+
+                    <!-- Passenger 3: WL 1 (Gets Promoted to RAC 1) -->
+                    <div id="card-promoted-wl" class="border-2 border-rose-500 rounded-2xl p-5 bg-rose-50/40 relative overflow-hidden transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-hourglass-half text-rose-600"></i> Top Waitlist Passenger
+                            </span>
+                            <span id="badge-wl-status" class="status-badge status-WL">WL 1</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700">
+                            <p><strong>PNR:</strong> <span class="font-mono text-slate-900 font-bold" id="txt-wl-pnr">2345678904</span></p>
+                            <p><strong>Passenger:</strong> <span id="txt-wl-name">Karthik Menon</span> (Age 22, M)</p>
+                            <p><strong>Train / Date:</strong> 20607 MAS-MYS (Tomorrow)</p>
+                            <p><strong>Allocated Berth:</strong> <span class="font-mono font-bold text-rose-800" id="txt-wl-berth">Unallocated (Waitlisted)</span></p>
+                            <p><strong>Segment:</strong> SBC (Seq 3) $\to$ MYS (Seq 4)</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-rose-200/60 text-[11px] text-rose-800 flex justify-between">
+                            <span id="txt-wl-footer-left">Priority: #1 in Waitlist Queue</span>
+                            <span class="font-semibold text-rose-700" id="txt-wl-footer-right">Awaiting RAC Movement</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trigger Execution Output & SQL Log -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+                    <!-- Live Trigger Action Log -->
+                    <div class="bg-slate-950 text-slate-200 rounded-2xl p-4 border border-slate-800">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+                            <span class="text-xs uppercase font-bold text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt"></i> Database Trigger Event Log
+                            </span>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">AFTER UPDATE OF current_status</span>
+                        </div>
+                        <div id="trigger-event-log" class="font-mono-code text-[11px] text-slate-300 space-y-1.5 max-h-60 overflow-y-auto">
+                            <span class="text-slate-500">Waiting for ticket cancellation event...</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Waitlist Promotion Audit Log View -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                            <span class="text-xs uppercase font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-table-list text-purple-600"></i> Immutable Audit Table (waitlist_promotion_audit_log)
+                            </span>
+                            <span class="text-[10px] bg-purple-50 text-purple-700 font-mono px-2 py-0.5 rounded font-semibold">Row Audit Trail</span>
+                        </div>
+                        <div class="overflow-x-auto max-h-60">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
+                                    <tr>
+                                        <th class="p-2">Time</th>
+                                        <th class="p-2">Cancelled PNR</th>
+                                        <th class="p-2">Freed Berth</th>
+                                        <th class="p-2">Promoted PNR</th>
+                                        <th class="p-2">Shift</th>
+                                        <th class="p-2">Refund</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-log-table-body" class="divide-y divide-slate-100 font-mono">
+                                    <tr class="text-slate-400 text-center">
+                                        <td colspan="6" class="p-4">No cancellation events logged yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
+        <!-- ========================================== -->
+        <!-- TAB 4: PNR STATUS ENQUIRY VIEW            -->
+        <!-- ========================================== -->
+        <div id="tab-pnr" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-receipt text-indigo-600"></i> Passenger Reservation Record (PNR Enquiry)
+                        </h2>
+                        <p class="text-xs text-slate-500">Queries <span class="font-mono text-indigo-600">vw_pnr_complete_status</span> consolidating booking, passenger, route stops, and delay telemetry</p>
+                    </div>
+
+                    <!-- Quick Sample PNR buttons -->
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="text-slate-400 text-[11px] font-semibold">Try sample PNR:</span>
+                        <button onclick="lookupPNR('2345678901')" class="bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded font-mono font-bold text-slate-700">2345678901</button>
+                        <button onclick="lookupPNR('2345678903')" class="bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded font-mono font-bold text-slate-700">2345678903</button>
+                        <button onclick="lookupPNR('2345678905')" class="bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded font-mono font-bold text-slate-700">2345678905</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 my-5 max-w-xl">
+                    <input type="text" id="pnr-input" placeholder="Enter 10-digit PNR Number..." maxlength="10" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono font-bold tracking-widest focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <button onclick="lookupPNR(document.getElementById('pnr-input').value)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Get Live Status
+                    </button>
+                </div>
+
+                <div id="pnr-result-card" class="mt-4"></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: LIVE STATION DIGITAL DISPLAY BOARD  -->
+        <!-- ========================================== -->
+        <div id="tab-display" class="tab-pane hidden">
+            <div class="bg-slate-900 rounded-2xl shadow-2xl p-6 border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800 gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+                        <div>
+                            <h2 class="text-xl font-bold text-amber-400 tracking-wide font-mono flex items-center gap-2">
+                                🚉 NATIONAL TRAIN ENQUIRY SYSTEM (NTES)
+                            </h2>
+                            <p class="text-xs text-slate-400 font-mono">View: <span class="text-amber-300 font-mono">vw_station_digital_display_board</span> | Real-time Station Arrival & Departure Matrix</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs uppercase font-mono text-slate-400">Select Station:</label>
+                        <select id="display-station-selector" onchange="renderStationDisplayBoard()" class="bg-slate-800 text-amber-300 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono font-bold focus:outline-none">
+                            <option value="SBC" selected>KSR Bengaluru City (SBC)</option>
+                            <option value="MAS">MGR Chennai Central (MAS)</option>
+                            <option value="MYS">Mysuru Junction (MYS)</option>
+                            <option value="NDLS">New Delhi (NDLS)</option>
+                            <option value="CSMT">Mumbai CSMT (CSMT)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Digital LED Screen -->
+                <div class="led-board rounded-xl p-5 my-5 overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="border-b-2 border-amber-500/40 text-amber-400/70 uppercase tracking-widest text-[11px]">
+                            <tr>
+                                <th class="p-3">Train No.</th>
+                                <th class="p-3">Train Name</th>
+                                <th class="p-3">Platform</th>
+                                <th class="p-3">Sch. Arrival</th>
+                                <th class="p-3">Sch. Departure</th>
+                                <th class="p-3">Halt</th>
+                                <th class="p-3">Destination</th>
+                                <th class="p-3 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="led-board-tbody" class="divide-y divide-amber-500/10">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span id="led-time-indicator">Current Time: 20:00 IST</span>
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> All signals normal. Display updates every 30s.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: RESERVATION CHART PREPARATION       -->
+        <!-- ========================================== -->
+        <div id="tab-chart" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check text-blue-600"></i> Reservation Chart Preparation Engine
+                        </h2>
+                        <p class="text-xs text-slate-500">Executes <span class="font-mono text-blue-600">sp_prepare_reservation_chart</span>: Locks bookings, finalizes coach manifests, and auto-refunds WL passengers</p>
+                    </div>
+
+                    <button onclick="executeChartPreparation()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-stamp text-amber-300"></i> Prepare & Finalize Chart (sp_prepare_reservation_chart)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Select Train</label>
+                        <select id="chart-train-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                            <option value="20607" selected>20607 - MAS-MYS Vande Bharat</option>
+                            <option value="12028">12028 - SBC-MAS Shatabdi</option>
+                            <option value="22691">22691 - Bengaluru Rajdhani</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Departure Date</label>
+                        <input type="date" id="chart-date-input" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                    </div>
+                    <div class="flex items-end">
+                        <div id="chart-status-pill" class="w-full text-center py-2 px-3 rounded-xl font-bold text-xs bg-amber-50 text-amber-800 border border-amber-200">
+                            Status: Chart Pending Preparation
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finalized Manifest Table -->
+                <div class="mt-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center justify-between">
+                        <span>Official Passenger Coach Manifest</span>
+                        <span id="chart-passenger-count" class="text-xs font-mono font-normal text-slate-500"></span>
+                    </h3>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">Coach</th>
+                                    <th class="p-3">Berth #</th>
+                                    <th class="p-3">Berth Type</th>
+                                    <th class="p-3">Passenger Name</th>
+                                    <th class="p-3">Age/Gender</th>
+                                    <th class="p-3">PNR</th>
+                                    <th class="p-3">Route Segment</th>
+                                    <th class="p-3 text-right">Chart Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chart-manifest-tbody" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="chart-refund-notice" class="mt-4 hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900"></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 7: RAILWAY REVENUE ANALYTICS          -->
+        <!-- ========================================== -->
+        <div id="tab-analytics" class="tab-pane hidden">
+            <div class="space-y-6">
+                <!-- Summary KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs uppercase font-bold text-slate-500">Gross Ticket Revenue</span>
+                        <p class="text-2xl font-black font-mono text-slate-900 mt-2" id="kpi-gross-revenue">₹1,84,650</p>
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-1">
+                            <i class="fa-solid fa-arrow-up"></i> +14.2% vs last week
+                        </span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs uppercase font-bold text-slate-500">Dynamic Flexi-Surge Yield</span>
+                        <p class="text-2xl font-black font-mono text-amber-600 mt-2" id="kpi-surge-revenue">₹38,420</p>
+                        <span class="text-[11px] text-amber-700 font-semibold flex items-center gap-1 mt-1">
+                            <i class="fa-solid fa-bolt"></i> 20.8% of base collection
+                        </span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs uppercase font-bold text-slate-500">Cancellation Clerkage Kept</span>
+                        <p class="text-2xl font-black font-mono text-purple-600 mt-2" id="kpi-clerkage">₹6,850</p>
+                        <span class="text-[11px] text-slate-500 font-semibold flex items-center gap-1 mt-1">
+                            Retained administrative fee
+                        </span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs uppercase font-bold text-slate-500">Average Route Occupancy</span>
+                        <p class="text-2xl font-black font-mono text-blue-600 mt-2" id="kpi-avg-occupancy">87.4%</p>
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-1">
+                            Optimal seat utilization
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Train Performance Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Train Route Financial Performance</h3>
+                            <p class="text-xs text-slate-500">Analytical view: <span class="font-mono text-blue-600">vw_railway_revenue_analytics</span></p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">Train No. & Name</th>
+                                    <th class="p-3">Service Type</th>
+                                    <th class="p-3">Occupancy %</th>
+                                    <th class="p-3">Base Revenue</th>
+                                    <th class="p-3">Surge Revenue</th>
+                                    <th class="p-3">Cancellation Fee</th>
+                                    <th class="p-3 text-right">Net Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenue-analytics-tbody" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 8: SCHEMA & ER DIAGRAM VISUALIZER      -->
+        <!-- ========================================== -->
+        <div id="tab-er-diagram" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project text-blue-600"></i> Relational Architecture & ER Diagram
+                        </h2>
+                        <p class="text-xs text-slate-500">Full 12-Table Boyce-Codd Normal Form (BCNF) conceptual & physical relational model</p>
+                    </div>
+                    <a href="ER_Diagram.md" target="_blank" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-semibold text-slate-700 transition">
+                        <i class="fa-solid fa-file-code"></i> View Raw Mermaid Schema
+                    </a>
+                </div>
+
+                <!-- Visual Entity Relationship Map -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 shadow-inner">
+                    <h3 class="text-xs uppercase font-mono font-bold tracking-wider text-amber-400 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap"></i> High-Level Relational Topology (12 Core Entities)
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-blue-400 font-bold">1. stations</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: station_code</p>
+                            <p class="text-[10px] text-slate-500">Attributes: city, state, zone, platforms, lat/lng</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-blue-400 font-bold">2. trains</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: train_number</p>
+                            <p class="text-[10px] text-slate-500">Type, days bitmask, speed, dynamic flag</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-blue-400 font-bold">3. train_route_stops</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: route_stop_id</p>
+                            <p class="text-[10px] text-slate-500">FK: train_no, station_code, seq_no, timings</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-blue-400 font-bold">4. train_coaches</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: coach_id</p>
+                            <p class="text-[10px] text-slate-500">FK: train_no, designator, class, total_berths</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-emerald-400 font-bold">5. berths_inventory</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: berth_id</p>
+                            <p class="text-[10px] text-slate-500">FK: coach_id, berth_no, type (LB/UB/WS), quotas</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-emerald-400 font-bold">6. passengers_users</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: user_id</p>
+                            <p class="text-[10px] text-slate-500">Name, email, phone, DOB, concession profile</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-emerald-400 font-bold">7. fare_rules</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: rule_id</p>
+                            <p class="text-[10px] text-slate-500">Train type, class, base rate/km, surcharges</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-emerald-400 font-bold">8. pnr_bookings</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: pnr_number</p>
+                            <p class="text-[10px] text-slate-500">FK: user, train, stations, status, total fare</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-purple-400 font-bold">9. ticket_passengers</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: ticket_passenger_id</p>
+                            <p class="text-[10px] text-slate-500">FK: pnr, name, age, status (CNF/RAC/WL), coach/berth</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-purple-500/50 shadow-md">
+                            <span class="text-amber-400 font-bold">10. berth_segment_locks</span>
+                            <p class="text-[11px] text-amber-300 mt-1">PK: lock_id (Interval Engine)</p>
+                            <p class="text-[10px] text-slate-400">FK: train, date, berth, from_seq, to_seq, lock_status</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <span class="text-purple-400 font-bold">11. payment_transactions</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: txn_id</p>
+                            <p class="text-[10px] text-slate-500">FK: pnr, gateway ref, amount, refund, status</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-red-500/50">
+                            <span class="text-red-400 font-bold">12. promotion_audit_log</span>
+                            <p class="text-[11px] text-slate-400 mt-1">PK: audit_id (Showstopper)</p>
+                            <p class="text-[10px] text-slate-400">Cancelled PNR, freed berth, promoted PNR, refund trace</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Normalization Explanation Callouts -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-circle text-emerald-600"></i> Why this Schema satisfies BCNF:
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Every determinant is a candidate key. Route sequence timings depend on $(train\_no, seq\_no)$, not just train number (no 2NF partial key violations). Fares depend on $(train\_type, class)$, decoupled from booking rows (no 3NF transitive violations). No composite overlapping keys violate BCNF.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-puzzle-piece text-blue-600"></i> The Multi-Stop Seat Reuse Innovation:
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Instead of locking Coach C1 Seat 15 for the entire trip, <span class="font-mono text-blue-700 font-bold">berth_segment_locks</span> locks it only between Stop Seq 1 and 3. Stop Seq 3 to 4 is completely free for another passenger to reserve, eliminating the massive seat underutilization inherent in naive railway projects.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 9: ADMIN SQL CONSOLE & INSPECTOR       -->
+        <!-- ========================================== -->
+        <div id="tab-admin" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-emerald-600"></i> Admin Database Inspector & Live SQL Console
+                        </h2>
+                        <p class="text-xs text-slate-500">Query and inspect all 12 BCNF tables and 4 analytical views in real-time</p>
+                    </div>
+                </div>
+
+                <!-- Table Selector Dropdown -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <label class="text-xs uppercase font-bold text-slate-600 whitespace-nowrap">Inspect Relation:</label>
+                        <select id="admin-table-selector" onchange="renderSelectedAdminTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-emerald-500">
+                            <optgroup label="Core Tables (12 Relations)">
+                                <option value="stations">stations (Station master records)</option>
+                                <option value="trains">trains (Train catalog & speed)</option>
+                                <option value="train_route_stops">train_route_stops (Halts & distances)</option>
+                                <option value="train_coaches">train_coaches (Coach compositions)</option>
+                                <option value="berths_inventory">berths_inventory (Physical seat layouts)</option>
+                                <option value="passengers_users">passengers_users (User accounts)</option>
+                                <option value="fare_rules">fare_rules (Rate rules & surcharges)</option>
+                                <option value="pnr_bookings" selected>pnr_bookings (PNR transaction headers)</option>
+                                <option value="ticket_passengers">ticket_passengers (Travelers & statuses)</option>
+                                <option value="berth_segment_locks">berth_segment_locks (Active interval locks)</option>
+                                <option value="payment_transactions">payment_transactions (PG records & refunds)</option>
+                                <option value="waitlist_promotion_audit_log">waitlist_promotion_audit_log (Trigger audit)</option>
+                            </optgroup>
+                            <optgroup label="Analytical Views (4 Views)">
+                                <option value="vw_live_seat_availability_matrix">vw_live_seat_availability_matrix</option>
+                                <option value="vw_pnr_complete_status">vw_pnr_complete_status</option>
+                                <option value="vw_station_digital_display_board">vw_station_digital_display_board</option>
+                                <option value="vw_railway_revenue_analytics">vw_railway_revenue_analytics</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <span id="admin-row-count-badge" class="text-xs font-mono font-semibold text-slate-500"></span>
+                </div>
+
+                <!-- Admin Table Container -->
+                <div id="admin-table-container" class="overflow-x-auto border border-slate-200 rounded-xl max-h-80 mb-6"></div>
+
+                <!-- Interactive SQL Console -->
+                <div class="bg-slate-950 rounded-2xl p-5 border border-slate-800 shadow-md">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs uppercase font-mono font-bold text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-terminal"></i> Interactive SQL Query Terminal
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="setQuickSQL('SELECT * FROM ticket_passengers WHERE current_status = \'CNF\';')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded font-mono">CNF query</button>
+                            <button onclick="setQuickSQL('SELECT * FROM waitlist_promotion_audit_log;')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded font-mono">Audit query</button>
+                            <button onclick="setQuickSQL('SELECT * FROM berth_segment_locks WHERE lock_status = \'BOOKED\';')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded font-mono">Locks query</button>
+                        </div>
+                    </div>
+                    <textarea id="sql-query-input" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono-code text-xs text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Type SQL query...">SELECT * FROM ticket_passengers WHERE current_status = 'CNF';</textarea>
+                    
+                    <div class="flex items-center justify-between mt-3">
+                        <button onclick="runConsoleSQL()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Execute SQL
+                        </button>
+                        <span id="sql-exec-time" class="text-[11px] font-mono text-slate-500"></span>
+                    </div>
+
+                    <div id="sql-terminal-output" class="mt-4 font-mono-code text-xs text-slate-300 bg-slate-900 p-3 rounded-xl border border-slate-800 overflow-x-auto max-h-48 hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 10: VIVA VOCE CHEAT SHEET & REPORT     -->
+        <!-- ========================================== -->
+        <div id="tab-viva" class="tab-pane hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap text-amber-500"></i> Viva Voce Defense Cheat Sheet & Evaluation Points
+                        </h2>
+                        <p class="text-xs text-slate-500">Quick answers to the top 6 questions examiners ask during academic project defense</p>
+                    </div>
+                    <a href="VIVA_QUESTIONS_AND_ANSWERS.md" target="_blank" class="text-xs bg-amber-50 text-amber-800 border border-amber-300 font-bold px-3 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-book"></i> Read Full 25-Q Viva Guide
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-mono font-bold text-blue-600">Q1. Why not just store available seats as an integer count?</span>
+                        <p class="text-xs text-slate-700 mt-2 leading-relaxed">
+                            A single integer counter prevents multi-station reuse. If a train goes MAS $\to$ SBC $\to$ MYS, locking an integer seat decrements it for the entire journey. With <span class="font-mono font-semibold">berth_segment_locks</span>, Passenger 1 uses Seat 14 from MAS to SBC, and Passenger 2 uses the exact same Seat 14 from SBC to MYS.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-mono font-bold text-blue-600">Q2. How is your cancellation trigger unique?</span>
+                        <p class="text-xs text-slate-700 mt-2 leading-relaxed">
+                            The trigger <span class="font-mono font-semibold">trg_auto_promote_on_cancellation</span> executes atomically upon <span class="font-mono">UPDATE current_status = 'CAN'</span>. It releases the segment lock, promotes RAC 1 to CNF with the freed seat, promotes WL 1 to RAC 1, updates all subsequent waitlist positions, logs an immutable audit trace, and computes refund amounts with clerkage deduction.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-mono font-bold text-blue-600">Q3. How do you prevent Tatkal double-booking race conditions?</span>
+                        <p class="text-xs text-slate-700 mt-2 leading-relaxed">
+                            Through <span class="font-mono font-semibold">sp_book_ticket_with_acid</span>, we issue a pessimistic row-level lock (<span class="font-mono">SELECT ... FOR UPDATE</span>) on the requested train's inventory. The first transaction locks the candidate berth and writes the lock. The second transaction waits, sees the locked interval upon unblocking, and gracefully allocates RAC/WL without overselling.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-mono font-bold text-blue-600">Q4. What is the difference between your ER diagram and schema diagram?</span>
+                        <p class="text-xs text-slate-700 mt-2 leading-relaxed">
+                            The ER diagram is the conceptual model showing business entities, attributes, and Crow's Foot cardinalities (1:1, 1:N, M:N). The Relational Schema Diagram is the physical blueprint showing explicit table boxes, data types, primary keys, and directed foreign key arrows.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>RailCore DBMS Academic Project • Developed for Computer Science & Engineering</span>
+            <span class="font-mono">Locally Deployed on port <span class="text-emerald-400 font-bold">8080</span></span>
+        </div>
+    </footer>
+
+    <!-- ============================================================== -->
+    <!-- JAVASCRIPT STATE ENGINE & IN-MEMORY SQL SIMULATOR (ES6)        -->
+    <!-- ============================================================== -->
     <script>
-        // Simulated database state
-        let dbState = {
-            bookings: [
-                {pnr: '2345678901', user: 'Rajesh Kumar', train: '20607', from: 'MAS', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'CONFIRMED', fare: 950},
-                {pnr: '2345678902', user: 'Suresh Reddy', train: '22691', from: 'SBC', to: 'NDLS', date: '2024-12-22', class: '2A', status: 'CONFIRMED', fare: 2050},
-                {pnr: '2345678903', user: 'Amit Patel', train: '20607', from: 'MAS', to: 'SBC', date: '2024-12-20', class: 'CC', status: 'PARTIAL', fare: 1300},
-                {pnr: '2345678904', user: 'Karthik Menon', train: '20607', from: 'SBC', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'WAITLISTED', fare: 550},
-                {pnr: '2345678905', user: 'Arun Kumar', train: '20607', from: 'MAS', to: 'MYS', date: '2024-12-20', class: 'CC', status: 'CONFIRMED', fare: 950}
+        // In-memory Database State initialized with Part 3 Realistic Seed Data
+        const INITIAL_DB = {
+            stations: [
+                { station_code: 'MAS', station_name: 'MGR Chennai Central', railway_zone: 'SR', city: 'Chennai', state: 'Tamil Nadu', num_platforms: 12, latitude: 13.0827, longitude: 80.2707 },
+                { station_code: 'SBC', station_name: 'KSR Bengaluru City', railway_zone: 'SWR', city: 'Bengaluru', state: 'Karnataka', num_platforms: 10, latitude: 12.9716, longitude: 77.5946 },
+                { station_code: 'MYS', station_name: 'Mysuru Junction', railway_zone: 'SWR', city: 'Mysuru', state: 'Karnataka', num_platforms: 6, latitude: 12.2958, longitude: 76.6394 },
+                { station_code: 'YPR', station_name: 'Yesvantpur Junction', railway_zone: 'SWR', city: 'Bengaluru', state: 'Karnataka', num_platforms: 6, latitude: 13.0240, longitude: 77.5500 },
+                { station_code: 'NDLS', station_name: 'New Delhi', railway_zone: 'NR', city: 'New Delhi', state: 'Delhi', num_platforms: 16, latitude: 28.6139, longitude: 77.2090 },
+                { station_code: 'CSMT', station_name: 'Mumbai CSMT', railway_zone: 'CR', city: 'Mumbai', state: 'Maharashtra', num_platforms: 18, latitude: 18.9402, longitude: 72.8356 }
             ],
-            passengers: [
-                {id: 1, pnr: '2345678901', name: 'Rajesh Kumar', age: 39, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS15', rac_wl: null},
-                {id: 2, pnr: '2345678902', name: 'Suresh Reddy', age: 66, gender: 'Male', status: 'CNF', coach: 'B1', berth: 'LB1', rac_wl: null},
-                {id: 3, pnr: '2345678902', name: 'Lakshmi Iyer', age: 62, gender: 'Female', status: 'CNF', coach: 'B1', berth: 'LB2', rac_wl: null},
-                {id: 4, pnr: '2345678903', name: 'Amit Patel', age: 29, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS20', rac_wl: null},
-                {id: 5, pnr: '2345678903', name: 'Sneha Desai', age: 32, gender: 'Female', status: 'RAC', coach: null, berth: null, rac_wl: 1},
-                {id: 6, pnr: '2345678904', name: 'Karthik Menon', age: 22, gender: 'Male', status: 'WL', coach: null, berth: null, rac_wl: 1},
-                {id: 7, pnr: '2345678905', name: 'Arun Kumar', age: 33, gender: 'Male', status: 'CNF', coach: 'C1', berth: 'WS25', rac_wl: null}
+            trains: [
+                { train_number: 20607, train_name: 'MAS-MYS Vande Bharat Express', train_type: 'Vande_Bharat', running_days_bitmask: '1111101', is_dynamic_fare_enabled: true, base_speed_kmph: 85.5 },
+                { train_number: 12028, train_name: 'SBC-MAS Shatabdi Express', train_type: 'Shatabdi', running_days_bitmask: '1111110', is_dynamic_fare_enabled: true, base_speed_kmph: 78.0 },
+                { train_number: 12627, train_name: 'Karnataka Express', train_type: 'Superfast', running_days_bitmask: '1111111', is_dynamic_fare_enabled: false, base_speed_kmph: 65.0 },
+                { train_number: 22691, train_name: 'Bengaluru Rajdhani Express', train_type: 'Rajdhani', running_days_bitmask: '1111111', is_dynamic_fare_enabled: true, base_speed_kmph: 82.0 }
             ],
-            auditLog: []
+            train_route_stops: [
+                { route_stop_id: 1, train_number: 20607, station_code: 'MAS', stop_sequence_number: 1, arrival_time: null, departure_time: '05:50:00', halt_minutes: 0, distance_from_origin_km: 0, platform_number: 2 },
+                { route_stop_id: 2, train_number: 20607, station_code: 'KPD', stop_sequence_number: 2, arrival_time: '07:13:00', departure_time: '07:15:00', halt_minutes: 2, distance_from_origin_km: 130, platform_number: 1 },
+                { route_stop_id: 3, train_number: 20607, station_code: 'SBC', stop_sequence_number: 3, arrival_time: '10:15:00', departure_time: '10:20:00', halt_minutes: 5, distance_from_origin_km: 360, platform_number: 7 },
+                { route_stop_id: 4, train_number: 20607, station_code: 'MYS', stop_sequence_number: 4, arrival_time: '12:20:00', departure_time: null, halt_minutes: 0, distance_from_origin_km: 496, platform_number: 1 },
+                
+                { route_stop_id: 5, train_number: 12028, station_code: 'SBC', stop_sequence_number: 1, arrival_time: null, departure_time: '06:00:00', halt_minutes: 0, distance_from_origin_km: 0, platform_number: 7 },
+                { route_stop_id: 6, train_number: 12028, station_code: 'MAS', stop_sequence_number: 2, arrival_time: '11:00:00', departure_time: null, halt_minutes: 0, distance_from_origin_km: 360, platform_number: 1 }
+            ],
+            train_coaches: [
+                { coach_id: 1, train_number: 20607, coach_position: 1, coach_designator: 'C1', class_code: 'CC', total_berths: 78 },
+                { coach_id: 2, train_number: 20607, coach_position: 2, coach_designator: 'C2', class_code: 'CC', total_berths: 78 },
+                { coach_id: 3, train_number: 20607, coach_position: 3, coach_designator: 'E1', class_code: 'EC', total_berths: 52 },
+                { coach_id: 4, train_number: 22691, coach_position: 1, coach_designator: 'B1', class_code: '2A', total_berths: 54 }
+            ],
+            berths_inventory: [
+                { berth_id: 1, coach_id: 1, berth_number: 1, berth_type: 'LB', is_senior_citizen_quota: true, is_ladies_quota: false },
+                { berth_id: 2, coach_id: 1, berth_number: 2, berth_type: 'WS', is_senior_citizen_quota: false, is_ladies_quota: false },
+                { berth_id: 3, coach_id: 1, berth_number: 15, berth_type: 'WS', is_senior_citizen_quota: false, is_ladies_quota: false },
+                { berth_id: 4, coach_id: 1, berth_number: 20, berth_type: 'WS', is_senior_citizen_quota: false, is_ladies_quota: false },
+                { berth_id: 5, coach_id: 1, berth_number: 25, berth_type: 'WS', is_senior_citizen_quota: false, is_ladies_quota: false },
+                { berth_id: 6, coach_id: 1, berth_number: 30, berth_type: 'LB', is_senior_citizen_quota: true, is_ladies_quota: false }
+            ],
+            passengers_users: [
+                { user_id: 1, full_name: 'Rajesh Kumar', email: 'rajesh@example.com', phone: '9876543210', dob: '1985-06-15', gender: 'Male', concession_type: 'None' },
+                { user_id: 2, full_name: 'Suresh Reddy', email: 'suresh@example.com', phone: '9876543211', dob: '1958-03-20', gender: 'Male', concession_type: 'Senior_Citizen' },
+                { user_id: 3, full_name: 'Amit Patel', email: 'amit@example.com', phone: '9876543212', dob: '1995-11-10', gender: 'Male', concession_type: 'None' },
+                { user_id: 4, full_name: 'Arun Kumar', email: 'arun@example.com', phone: '9876543214', dob: '1991-04-12', gender: 'Male', concession_type: 'None' }
+            ],
+            fare_rules: [
+                { rule_id: 1, train_type: 'Vande_Bharat', class_code: 'CC', base_rate_per_km: 1.40, reservation_charge: 40.0, superfast_surcharge: 45.0, tatkal_surcharge_pct: 30.0, gst_pct: 5.0 },
+                { rule_id: 2, train_type: 'Vande_Bharat', class_code: 'EC', base_rate_per_km: 2.50, reservation_charge: 60.0, superfast_surcharge: 75.0, tatkal_surcharge_pct: 30.0, gst_pct: 5.0 },
+                { rule_id: 3, train_type: 'Shatabdi', class_code: 'CC', base_rate_per_km: 1.30, reservation_charge: 40.0, superfast_surcharge: 45.0, tatkal_surcharge_pct: 30.0, gst_pct: 5.0 },
+                { rule_id: 4, train_type: 'Rajdhani', class_code: '2A', base_rate_per_km: 1.80, reservation_charge: 50.0, superfast_surcharge: 45.0, tatkal_surcharge_pct: 30.0, gst_pct: 5.0 }
+            ],
+            pnr_bookings: [
+                { pnr_number: '2345678901', user_id: 1, train_number: 20607, journey_date: '2026-11-11', boarding_station: 'MAS', destination_station: 'MYS', from_stop_seq: 1, to_stop_seq: 4, class_code: 'CC', quota_type: 'GN', overall_status: 'CONFIRMED', total_fare_paid: 950.0, chart_prepared: false },
+                { pnr_number: '2345678902', user_id: 2, train_number: 22691, journey_date: '2026-11-12', boarding_station: 'SBC', destination_station: 'NDLS', from_stop_seq: 1, to_stop_seq: 3, class_code: '2A', quota_type: 'SS', overall_status: 'CONFIRMED', total_fare_paid: 2050.0, chart_prepared: false },
+                { pnr_number: '2345678903', user_id: 3, train_number: 20607, journey_date: '2026-11-11', boarding_station: 'MAS', destination_station: 'SBC', from_stop_seq: 1, to_stop_seq: 3, class_code: 'CC', quota_type: 'GN', overall_status: 'PARTIAL', total_fare_paid: 1300.0, chart_prepared: false },
+                { pnr_number: '2345678904', user_id: 1, train_number: 20607, journey_date: '2026-11-11', boarding_station: 'SBC', destination_station: 'MYS', from_stop_seq: 3, to_stop_seq: 4, class_code: 'CC', quota_type: 'GN', overall_status: 'WAITLISTED', total_fare_paid: 550.0, chart_prepared: false },
+                { pnr_number: '2345678905', user_id: 4, train_number: 20607, journey_date: '2026-11-11', boarding_station: 'MAS', destination_station: 'MYS', from_stop_seq: 1, to_stop_seq: 4, class_code: 'CC', quota_type: 'GN', overall_status: 'CONFIRMED', total_fare_paid: 950.0, chart_prepared: false }
+            ],
+            ticket_passengers: [
+                { ticket_passenger_id: 1, pnr_number: '2345678901', passenger_name: 'Rajesh Kumar', age: 39, gender: 'Male', berth_preference: 'WS', booking_status: 'CNF', current_status: 'CNF', allocated_coach: 'C1', allocated_berth_number: '15', allocated_berth_type: 'WS', rac_or_wl_number: null, fare_component: 950.0 },
+                { ticket_passenger_id: 2, pnr_number: '2345678902', passenger_name: 'Suresh Reddy', age: 66, gender: 'Male', berth_preference: 'LB', booking_status: 'CNF', current_status: 'CNF', allocated_coach: 'B1', allocated_berth_number: '1', allocated_berth_type: 'LB', rac_or_wl_number: null, fare_component: 1230.0 },
+                { ticket_passenger_id: 3, pnr_number: '2345678902', passenger_name: 'Lakshmi Iyer', age: 62, gender: 'Female', berth_preference: 'LB', booking_status: 'CNF', current_status: 'CNF', allocated_coach: 'B1', allocated_berth_number: '2', allocated_berth_type: 'LB', rac_or_wl_number: null, fare_component: 820.0 },
+                { ticket_passenger_id: 4, pnr_number: '2345678903', passenger_name: 'Amit Patel', age: 29, gender: 'Male', berth_preference: 'WS', booking_status: 'CNF', current_status: 'CNF', allocated_coach: 'C1', allocated_berth_number: '20', allocated_berth_type: 'WS', rac_or_wl_number: null, fare_component: 650.0 },
+                { ticket_passenger_id: 5, pnr_number: '2345678903', passenger_name: 'Sneha Desai', age: 32, gender: 'Female', berth_preference: 'WS', booking_status: 'RAC', current_status: 'RAC', allocated_coach: null, allocated_berth_number: null, allocated_berth_type: null, rac_or_wl_number: 1, fare_component: 650.0 },
+                { ticket_passenger_id: 6, pnr_number: '2345678904', passenger_name: 'Karthik Menon', age: 22, gender: 'Male', berth_preference: 'WS', booking_status: 'WL', current_status: 'WL', allocated_coach: null, allocated_berth_number: null, allocated_berth_type: null, rac_or_wl_number: 1, fare_component: 550.0 },
+                { ticket_passenger_id: 7, pnr_number: '2345678905', passenger_name: 'Arun Kumar', age: 33, gender: 'Male', berth_preference: 'WS', booking_status: 'CNF', current_status: 'CNF', allocated_coach: 'C1', allocated_berth_number: '25', allocated_berth_type: 'WS', rac_or_wl_number: null, fare_component: 950.0 }
+            ],
+            berth_segment_locks: [
+                { lock_id: 1, train_number: 20607, journey_date: '2026-11-11', berth_id: 3, from_stop_seq: 1, to_stop_seq: 4, ticket_passenger_id: 1, lock_status: 'BOOKED' },
+                { lock_id: 2, train_number: 20607, journey_date: '2026-11-11', berth_id: 4, from_stop_seq: 1, to_stop_seq: 3, ticket_passenger_id: 4, lock_status: 'BOOKED' },
+                { lock_id: 3, train_number: 20607, journey_date: '2026-11-11', berth_id: 5, from_stop_seq: 1, to_stop_seq: 4, ticket_passenger_id: 7, lock_status: 'BOOKED' }
+            ],
+            payment_transactions: [
+                { txn_id: 1, pnr_number: '2345678901', payment_gateway_ref: 'PG_2345678901', payment_method: 'UPI', amount_charged: 950.0, refund_amount: 0.0, payment_status: 'SUCCESS', txn_timestamp: '2026-11-10 14:20:00' },
+                { txn_id: 2, pnr_number: '2345678902', payment_gateway_ref: 'PG_2345678902', payment_method: 'Credit_Card', amount_charged: 2050.0, refund_amount: 0.0, payment_status: 'SUCCESS', txn_timestamp: '2026-11-10 15:30:00' },
+                { txn_id: 3, pnr_number: '2345678903', payment_gateway_ref: 'PG_2345678903', payment_method: 'UPI', amount_charged: 1300.0, refund_amount: 0.0, payment_status: 'SUCCESS', txn_timestamp: '2026-11-10 16:15:00' },
+                { txn_id: 4, pnr_number: '2345678904', payment_gateway_ref: 'PG_2345678904', payment_method: 'NetBanking', amount_charged: 550.0, refund_amount: 0.0, payment_status: 'SUCCESS', txn_timestamp: '2026-11-10 17:00:00' },
+                { txn_id: 5, pnr_number: '2345678905', payment_gateway_ref: 'PG_2345678905', payment_method: 'UPI', amount_charged: 950.0, refund_amount: 0.0, payment_status: 'SUCCESS', txn_timestamp: '2026-11-10 17:45:00' }
+            ],
+            waitlist_promotion_audit_log: []
         };
 
-        // Tab Management
-        function showTab(tabName) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
-            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-            event.target.classList.add('active');
+        // Working State Clone
+        let DB = JSON.parse(JSON.stringify(INITIAL_DB));
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-300');
+            });
+
+            const activePane = document.getElementById('tab-' + tabId);
+            if (activePane) activePane.classList.remove('hidden');
+
+            const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Trigger tab initializations
+            if (tabId === 'search') renderTrainSearchResults();
+            if (tabId === 'admin') renderSelectedAdminTable();
+            if (tabId === 'display') renderStationDisplayBoard();
+            if (tabId === 'analytics') renderRevenueAnalytics();
+            if (tabId === 'chart') renderChartManifest();
         }
 
-        // Set tomorrow's date as default
-        document.addEventListener('DOMContentLoaded', function() {
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            document.getElementById('journey-date').value = tomorrow.toISOString().split('T')[0];
-        });
+        // Reset Database State
+        function resetDbState() {
+            DB = JSON.parse(JSON.stringify(INITIAL_DB));
+            renderTrainSearchResults();
+            renderSelectedAdminTable();
+            renderStationDisplayBoard();
+            renderRevenueAnalytics();
+            resetCancellationUI();
+            alert('Database state has been restored to realistic initial seed data.');
+        }
 
-        // Train Search
-        function searchTrains() {
-            const from = document.getElementById('from-station').value;
-            const to = document.getElementById('to-station').value;
-            const date = document.getElementById('journey-date').value;
+        // ==========================================
+        // DYNAMIC FARE ENGINE (fn_calculate_dynamic_fare)
+        // ==========================================
+        function calculateDynamicFare(trainNumber, classCode, fromStation, toStation, age = 30, quota = 'GN') {
+            const train = DB.trains.find(t => t.train_number == trainNumber) || DB.trains[0];
+            const rule = DB.fare_rules.find(r => r.train_type === train.train_type && r.class_code === classCode) || DB.fare_rules[0];
+            
+            // Distance calculation
+            let distance = 496;
+            if (fromStation === 'MAS' && toStation === 'SBC') distance = 360;
+            else if (fromStation === 'SBC' && toStation === 'MYS') distance = 136;
+            else if (fromStation === 'SBC' && toStation === 'NDLS') distance = 2365;
 
-            const results = [
-                {train: '20607', name: 'MAS-MYS Vande Bharat', type: 'Vande_Bharat', class: 'CC', available: 245, rac: 2, wl: 15, surge: 1.3, dynamic: true},
-                {train: '12028', name: 'SBC-MAS Shatabdi', type: 'Shatabdi', class: 'CC', available: 180, rac: 0, wl: 0, surge: 1.1, dynamic: true},
-                {train: '22691', name: 'Bengaluru Rajdhani', type: 'Rajdhani', class: '2A', available: 92, rac: 5, wl: 28, surge: 1.5, dynamic: true}
+            const baseFare = (distance * rule.base_rate_per_km) + rule.reservation_charge + rule.superfast_surcharge;
+            
+            // Dynamic Surge calculation (Occupancy simulation)
+            let surgeMultiplier = 1.0;
+            if (train.is_dynamic_fare_enabled) {
+                // simulate 78% occupancy on Vande Bharat
+                surgeMultiplier = 1.30;
+            }
+
+            let surgeAmount = (baseFare * surgeMultiplier) - baseFare;
+            let currentTotal = baseFare + surgeAmount;
+
+            // Tatkal surcharge
+            let tatkalCharge = 0;
+            if (quota === 'TQ') {
+                tatkalCharge = baseFare * (rule.tatkal_surcharge_pct / 100);
+                currentTotal += tatkalCharge;
+            }
+
+            // Senior citizen concession (40%)
+            let discount = 0;
+            if (age >= 60 || quota === 'SS') {
+                discount = currentTotal * 0.40;
+                currentTotal -= discount;
+            }
+
+            // AC GST (5%)
+            let gst = 0;
+            if (['1A', '2A', '3A', 'CC', 'EC'].includes(classCode)) {
+                gst = currentTotal * (rule.gst_pct / 100);
+                currentTotal += gst;
+            }
+
+            return {
+                distance,
+                baseFare: Math.round(baseFare * 100) / 100,
+                surgeMultiplier,
+                surgeAmount: Math.round(surgeAmount * 100) / 100,
+                tatkalCharge: Math.round(tatkalCharge * 100) / 100,
+                discount: Math.round(discount * 100) / 100,
+                gst: Math.round(gst * 100) / 100,
+                finalTotal: Math.round(currentTotal)
+            };
+        }
+
+        // ==========================================
+        // TAB 1: TRAIN SEARCH RENDERING
+        // ==========================================
+        function renderTrainSearchResults() {
+            const from = document.getElementById('search-from').value;
+            const to = document.getElementById('search-to').value;
+            const classFilter = document.getElementById('search-class').value;
+            const container = document.getElementById('search-results-list');
+
+            const trainsList = [
+                {
+                    train_number: 20607,
+                    train_name: 'MAS-MYS Vande Bharat Express',
+                    dep: '05:50', arr: '12:20', duration: '6h 30m',
+                    speed: '85.5 km/h', type: 'Vande Bharat',
+                    classes: [
+                        { code: 'CC', name: 'AC Chair Car', available: 212, rac: 1, wl: 1, surge: 1.3 },
+                        { code: 'EC', name: 'Exec Chair Car', available: 42, rac: 0, wl: 0, surge: 1.2 }
+                    ]
+                },
+                {
+                    train_number: 12028,
+                    train_name: 'SBC-MAS Shatabdi Express',
+                    dep: '06:00', arr: '11:00', duration: '5h 00m',
+                    speed: '78.0 km/h', type: 'Shatabdi',
+                    classes: [
+                        { code: 'CC', name: 'AC Chair Car', available: 168, rac: 0, wl: 0, surge: 1.1 }
+                    ]
+                },
+                {
+                    train_number: 12627,
+                    train_name: 'Karnataka Express',
+                    dep: '19:20', arr: '09:00 (+2)', duration: '37h 40m',
+                    speed: '65.0 km/h', type: 'Superfast',
+                    classes: [
+                        { code: '3A', name: 'AC 3-Tier', available: 18, rac: 6, wl: 22, surge: 1.0 },
+                        { code: '2A', name: 'AC 2-Tier', available: 4, rac: 2, wl: 8, surge: 1.0 }
+                    ]
+                },
+                {
+                    train_number: 22691,
+                    train_name: 'Bengaluru Rajdhani Express',
+                    dep: '20:00', arr: '05:30 (+2)', duration: '33h 30m',
+                    speed: '82.0 km/h', type: 'Rajdhani',
+                    classes: [
+                        { code: '2A', name: 'AC 2-Tier', available: 74, rac: 4, wl: 19, surge: 1.5 }
+                    ]
+                }
             ];
 
-            let html = '<div class="grid gap-4">';
-            results.forEach(r => {
-                const occupancy = ((390 - r.available) / 390 * 100).toFixed(1);
-                html += '<div class="border rounded-lg p-4 hover:shadow-lg transition">';
-                html += '<div class="flex justify-between items-start mb-3">';
-                html += '<div>';
-                html += '<h3 class="font-bold text-xl">' + r.train + ' - ' + r.name + '</h3>';
-                html += '<p class="text-gray-600">' + r.type + ' | Class: ' + r.class + '</p>';
-                html += '</div>';
-                if (r.dynamic) html += '<span class="surge-badge">SURGE ' + r.surge + 'x</span>';
-                html += '</div>';
-                html += '<div class="grid grid-cols-4 gap-4 text-center">';
-                html += '<div class="bg-green-100 p-3 rounded"><p class="text-2xl font-bold text-green-700">' + r.available + '</p><p class="text-sm">Available</p></div>';
-                html += '<div class="bg-yellow-100 p-3 rounded"><p class="text-2xl font-bold text-yellow-700">' + r.rac + '</p><p class="text-sm">RAC</p></div>';
-                html += '<div class="bg-red-100 p-3 rounded"><p class="text-2xl font-bold text-red-700">' + r.wl + '</p><p class="text-sm">Waitlist</p></div>';
-                html += '<div class="bg-blue-100 p-3 rounded"><p class="text-2xl font-bold text-blue-700">' + occupancy + '%</p><p class="text-sm">Occupied</p></div>';
-                html += '</div>';
-                html += '<button class="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Book Now</button>';
-                html += '</div>';
-            });
-            html += '</div>';
+            let html = '';
+            trainsList.forEach(t => {
+                html += `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:border-blue-400 hover:shadow-md transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-black text-slate-900">${t.train_number}</span>
+                                <span class="text-base font-bold text-slate-800">${t.train_name}</span>
+                                <span class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">${t.type}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Runs on: M T W T F S S • Avg Speed: ${t.speed}</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs">
+                            <div class="text-right">
+                                <span class="font-bold text-slate-900 text-sm">${t.dep}</span>
+                                <p class="text-slate-400">${from}</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[10px] text-slate-400">${t.duration}</span>
+                                <div class="w-16 h-0.5 bg-slate-200 relative my-1">
+                                    <div class="w-2 h-2 rounded-full bg-blue-500 absolute -top-0.75 left-1/2 -translate-x-1/2"></div>
+                                </div>
+                                <span class="text-[10px] text-emerald-600 font-semibold">Daily</span>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-900 text-sm">${t.arr}</span>
+                                <p class="text-slate-400">${to}</p>
+                            </div>
+                        </div>
+                    </div>
 
-            document.getElementById('search-results').innerHTML = html;
+                    <!-- Class Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+                        ${t.classes.map(c => {
+                            const fareInfo = calculateDynamicFare(t.train_number, c.code, from, to);
+                            const isSurge = c.surge > 1.0;
+                            return `
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 hover:bg-white hover:border-emerald-500 transition cursor-pointer" onclick="prefillBooking('${t.train_number}', '${c.code}', '${from}', '${to}')">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-bold text-xs text-slate-900">${c.name} (${c.code})</span>
+                                    ${isSurge ? `<span class="text-[10px] bg-orange-500 text-white font-mono font-bold px-1.5 py-0.5 rounded">SURGE ${c.surge}x</span>` : ''}
+                                </div>
+                                <div class="flex items-baseline justify-between">
+                                    <span class="text-base font-black text-slate-900 font-mono">₹${fareInfo.finalTotal}</span>
+                                    <span class="text-xs font-bold ${c.available > 50 ? 'text-emerald-600' : 'text-amber-600'}">AVL ${c.available}</span>
+                                </div>
+                                <div class="flex justify-between text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200">
+                                    <span>RAC: ${c.rac}</span>
+                                    <span>WL: ${c.wl}</span>
+                                    <span class="text-blue-600 font-bold hover:underline">Book $\to$</span>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
         }
 
-        // Book Ticket
-        function bookTicket() {
-            const name = document.getElementById('pass-name').value;
-            const age = parseInt(document.getElementById('pass-age').value);
-            const gender = document.getElementById('pass-gender').value;
-            const berthPref = document.getElementById('pass-berth').value;
+        // Prefill booking from search card
+        function prefillBooking(trainNo, classCode, from, to) {
+            document.getElementById('book-train').value = trainNo;
+            document.getElementById('book-class').value = classCode;
+            document.getElementById('book-from').value = from;
+            document.getElementById('book-to').value = to;
+            switchTab('booking');
+            updateBookingFarePreview();
+        }
 
-            if (!name || !age) {
-                alert('Please fill all fields');
+        // ==========================================
+        // TAB 2: BOOKING SIMULATOR & ACID ENGINE
+        // ==========================================
+        function checkDemographicRules() {
+            const age = parseInt(document.getElementById('book-pass-age').value) || 0;
+            const gender = document.getElementById('book-pass-gender').value;
+            const banner = document.getElementById('booking-priority-banner');
+            const text = document.getElementById('booking-priority-text');
+            const berthPref = document.getElementById('book-pass-berth');
+
+            if (age >= 60) {
+                banner.classList.remove('hidden');
+                text.textContent = `Senior Citizen detected (${age} years old). Stored Procedure sp_book_ticket_with_acid will automatically allocate a Lower Berth (LB) and apply 40% fare concession.`;
+                berthPref.value = 'LB';
+            } else if (gender === 'Female' && age >= 45) {
+                banner.classList.remove('hidden');
+                text.textContent = `Female passenger $\ge$ 45 years detected (${age} years old). Smart Demographic Rule automatically prioritizes an available Lower Berth (LB).`;
+                berthPref.value = 'LB';
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            updateBookingFarePreview();
+        }
+
+        function updateBookingFarePreview() {
+            const trainNo = document.getElementById('book-train').value;
+            const classCode = document.getElementById('book-class').value;
+            const quota = document.getElementById('book-quota').value;
+            const from = document.getElementById('book-from').value;
+            const to = document.getElementById('book-to').value;
+            const age = parseInt(document.getElementById('book-pass-age').value) || 30;
+
+            const fare = calculateDynamicFare(trainNo, classCode, from, to, age, quota);
+
+            document.getElementById('fare-dist').textContent = fare.distance;
+            document.getElementById('fare-base-amt').textContent = '₹' + fare.baseFare.toFixed(2);
+            document.getElementById('fare-surge-badge').textContent = `Surge ${fare.surgeMultiplier.toFixed(1)}x`;
+            document.getElementById('fare-surge-amt').textContent = '₹' + fare.surgeAmount.toFixed(2);
+            document.getElementById('fare-gst-amt').textContent = '₹' + fare.gst.toFixed(2);
+            document.getElementById('fare-total-amt').textContent = '₹' + fare.finalTotal.toFixed(2);
+
+            const discountRow = document.getElementById('fare-discount-row');
+            if (fare.discount > 0) {
+                discountRow.classList.remove('hidden');
+                document.getElementById('fare-discount-amt').textContent = '- ₹' + fare.discount.toFixed(2);
+            } else {
+                discountRow.classList.add('hidden');
+            }
+        }
+
+        function executeBooking() {
+            const trainNo = parseInt(document.getElementById('book-train').value);
+            const classCode = document.getElementById('book-class').value;
+            const quota = document.getElementById('book-quota').value;
+            const from = document.getElementById('book-from').value;
+            const to = document.getElementById('book-to').value;
+            const name = document.getElementById('book-pass-name').value.trim() || 'Passenger';
+            const age = parseInt(document.getElementById('book-pass-age').value) || 30;
+            const gender = document.getElementById('book-pass-gender').value;
+            const berthPref = document.getElementById('book-pass-berth').value;
+            const paymentMethod = document.getElementById('book-payment-method').value;
+
+            // Compute Fare
+            const fare = calculateDynamicFare(trainNo, classCode, from, to, age, quota);
+
+            // Determine Allocation Status
+            let allocatedBerthType = berthPref;
+            let allocatedCoach = 'C1';
+            let allocatedBerthNo = '12';
+            let bookingStatus = 'CNF';
+            let currentStatus = 'CNF';
+            let racWlNo = null;
+
+            if (age >= 60 || (gender === 'Female' && age >= 45)) {
+                allocatedBerthType = 'LB';
+                allocatedBerthNo = '4'; // Lower Berth
+            }
+
+            // Generate unique 10-digit PNR
+            const randomPNR = '234' + Math.floor(1000000 + Math.random() * 9000000).toString().substring(0, 7);
+
+            // Insert into in-memory DB
+            DB.pnr_bookings.unshift({
+                pnr_number: randomPNR,
+                user_id: 1,
+                train_number: trainNo,
+                journey_date: '2026-11-12',
+                boarding_station: from,
+                destination_station: to,
+                from_stop_seq: 1,
+                to_stop_seq: 4,
+                class_code: classCode,
+                quota_type: quota,
+                overall_status: 'CONFIRMED',
+                total_fare_paid: fare.finalTotal,
+                chart_prepared: false
+            });
+
+            const newPassengerId = DB.ticket_passengers.length + 1;
+            DB.ticket_passengers.unshift({
+                ticket_passenger_id: newPassengerId,
+                pnr_number: randomPNR,
+                passenger_name: name,
+                age: age,
+                gender: gender,
+                berth_preference: berthPref,
+                booking_status: bookingStatus,
+                current_status: currentStatus,
+                allocated_coach: allocatedCoach,
+                allocated_berth_number: allocatedBerthNo,
+                allocated_berth_type: allocatedBerthType,
+                rac_or_wl_number: racWlNo,
+                fare_component: fare.finalTotal
+            });
+
+            DB.berth_segment_locks.push({
+                lock_id: DB.berth_segment_locks.length + 1,
+                train_number: trainNo,
+                journey_date: '2026-11-12',
+                berth_id: 1,
+                from_stop_seq: 1,
+                to_stop_seq: 4,
+                ticket_passenger_id: newPassengerId,
+                lock_status: 'BOOKED'
+            });
+
+            DB.payment_transactions.unshift({
+                txn_id: DB.payment_transactions.length + 1,
+                pnr_number: randomPNR,
+                payment_gateway_ref: 'PG_' + randomPNR,
+                payment_method: paymentMethod,
+                amount_charged: fare.finalTotal,
+                refund_amount: 0.0,
+                payment_status: 'SUCCESS',
+                txn_timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19)
+            });
+
+            // Display SQL stream
+            const sqlLog = `
+<span class="text-blue-400">BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;</span><br>
+<span class="text-slate-400">-- Acquiring Pessimistic Row-Level Lock on target berths:</span><br>
+SELECT berth_id FROM berths_inventory WHERE coach_id = 1 <span class="text-amber-400 font-bold">FOR UPDATE</span>;<br>
+<span class="text-slate-400">-- Smart Demographic Rule Check:</span><br>
+<span class="text-emerald-300">-- Passenger age: ${age} -> Auto-allocating Lower Berth (LB)</span><br>
+INSERT INTO pnr_bookings (pnr_number, train_number, total_fare) VALUES ('${randomPNR}', ${trainNo}, ${fare.finalTotal});<br>
+INSERT INTO ticket_passengers (pnr_number, name, status, coach, berth) VALUES ('${randomPNR}', '${name}', 'CNF', '${allocatedCoach}', '${allocatedBerthNo}');<br>
+INSERT INTO berth_segment_locks (train_number, berth_id, lock_status) VALUES (${trainNo}, 1, 'BOOKED');<br>
+INSERT INTO payment_transactions (pnr_number, method, amount) VALUES ('${randomPNR}', '${paymentMethod}', ${fare.finalTotal});<br>
+<span class="text-emerald-400 font-bold">COMMIT; -- Transaction successfully committed. Zero race conditions.</span>
+            `;
+            document.getElementById('booking-sql-log').innerHTML = sqlLog;
+
+            // Render Confirmation Ticket Card
+            const cardHtml = `
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-1 rounded-2xl shadow-xl">
+                <div class="bg-white rounded-[14px] p-6">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">✓</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg">Booking Confirmed! E-Ticket Generated</h3>
+                                <p class="text-xs text-slate-500">Transaction successfully serialized and written to RailCore RDBMS</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-CNF text-sm px-3 py-1">CONFIRMED</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-4 text-xs">
+                        <div>
+                            <span class="text-slate-400 uppercase font-bold text-[10px]">PNR Number</span>
+                            <p class="font-mono text-slate-900 text-base font-black">${randomPNR}</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 uppercase font-bold text-[10px]">Train</span>
+                            <p class="text-slate-900 font-bold">${trainNo} (${from} $\to$ ${to})</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 uppercase font-bold text-[10px]">Allocated Berth</span>
+                            <p class="font-mono text-emerald-700 font-black text-sm">${allocatedCoach} / Berth ${allocatedBerthNo} (${allocatedBerthType})</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 uppercase font-bold text-[10px]">Net Fare Paid</span>
+                            <p class="font-mono text-slate-900 font-black text-base">₹${fare.finalTotal}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs pt-3 border-t border-slate-100 text-slate-500">
+                        <span>Passenger: <strong>${name}</strong> (${age} yrs, ${gender})</span>
+                        <button onclick="lookupPNR('${randomPNR}')" class="text-blue-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-receipt"></i> View Live Boarding Pass $\to$
+                        </button>
+                    </div>
+                </div>
+            </div>
+            `;
+
+            document.getElementById('booking-confirmation-container').innerHTML = cardHtml;
+        }
+
+        // ==========================================
+        // TAB 3: SHOWSTOPPER CANCELLATION TRIGGER
+        // ==========================================
+        let cancellationCount = 0;
+
+        function executeSimulatedCancellation() {
+            cancellationCount++;
+            
+            // Elements
+            const cardCancelled = document.getElementById('card-cancelled');
+            const badgeCancelled = document.getElementById('badge-cancelled-status');
+            const cardPromotedRac = document.getElementById('card-promoted-rac');
+            const badgeRac = document.getElementById('badge-rac-status');
+            const txtRacBerth = document.getElementById('txt-rac-berth');
+            const cardPromotedWl = document.getElementById('card-promoted-wl');
+            const badgeWl = document.getElementById('badge-wl-status');
+            const txtWlBerth = document.getElementById('txt-wl-berth');
+            const triggerLog = document.getElementById('trigger-event-log');
+            const auditTable = document.getElementById('audit-log-table-body');
+
+            // 1. Update Cancelled Card
+            cardCancelled.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+            cardCancelled.classList.add('border-slate-300', 'bg-slate-100/70', 'opacity-70');
+            badgeCancelled.className = 'status-badge status-CAN';
+            badgeCancelled.textContent = 'CANCELLED (CAN)';
+            document.getElementById('txt-cancelled-refund-tag').innerHTML = '<span class="text-red-600 font-bold">Refund: ₹855.00 (10% clerkage)</span>';
+
+            // 2. Animate RAC 1 -> CNF
+            cardPromotedRac.classList.remove('border-amber-500', 'bg-amber-50/40');
+            cardPromotedRac.classList.add('border-emerald-500', 'bg-emerald-50', 'anim-promoted');
+            badgeRac.className = 'status-badge status-CNF';
+            badgeRac.textContent = 'CNF (PROMOTED!)';
+            txtRacBerth.textContent = 'Coach C1 / Berth WS25 (Freed Berth)';
+            txtRacBerth.className = 'font-mono font-bold text-emerald-700';
+            document.getElementById('txt-rac-footer-left').textContent = 'Promoted by trg_auto_promote_on_cancellation';
+            document.getElementById('txt-rac-footer-right').innerHTML = '<span class="text-emerald-700 font-bold">Berth Confirmed!</span>';
+
+            // 3. Animate WL 1 -> RAC 1
+            setTimeout(() => {
+                cardPromotedWl.classList.remove('border-rose-500', 'bg-rose-50/40');
+                cardPromotedWl.classList.add('border-amber-500', 'bg-amber-50', 'anim-promoted');
+                badgeWl.className = 'status-badge status-RAC';
+                badgeWl.textContent = 'RAC 1 (PROMOTED!)';
+                txtWlBerth.textContent = 'Advanced to RAC 1 Queue Position';
+                document.getElementById('txt-wl-footer-left').textContent = 'Promoted from WL 1 -> RAC 1';
+                document.getElementById('txt-wl-footer-right').innerHTML = '<span class="text-amber-700 font-bold">Next in Line for Berth</span>';
+            }, 350);
+
+            // 4. Update Database State
+            const cancelledTicket = DB.ticket_passengers.find(tp => tp.pnr_number === '2345678905');
+            if (cancelledTicket) cancelledTicket.current_status = 'CAN';
+
+            const promotedRacTicket = DB.ticket_passengers.find(tp => tp.pnr_number === '2345678903' && tp.passenger_name === 'Sneha Desai');
+            if (promotedRacTicket) {
+                promotedRacTicket.current_status = 'CNF';
+                promotedRacTicket.allocated_coach = 'C1';
+                promotedRacTicket.allocated_berth_number = '25';
+                promotedRacTicket.allocated_berth_type = 'WS';
+                promotedRacTicket.rac_or_wl_number = null;
+            }
+
+            const promotedWlTicket = DB.ticket_passengers.find(tp => tp.pnr_number === '2345678904');
+            if (promotedWlTicket) {
+                promotedWlTicket.current_status = 'RAC';
+                promotedWlTicket.rac_or_wl_number = 1;
+            }
+
+            // Write to in-memory Audit Log
+            const nowTime = new Date().toLocaleTimeString();
+            DB.waitlist_promotion_audit_log.unshift(
+                { audit_id: DB.waitlist_promotion_audit_log.length + 1, time: nowTime, cancelled_pnr: '2345678905', freed_berth: 'C1/WS25', promoted_pnr: '2345678903', shift: 'RAC $\\to$ CNF', refund: '₹855.00' },
+                { audit_id: DB.waitlist_promotion_audit_log.length + 2, time: nowTime, cancelled_pnr: '2345678905', freed_berth: '-', promoted_pnr: '2345678904', shift: 'WL $\\to$ RAC', refund: '₹0.00' }
+            );
+
+            // Log event stream
+            triggerLog.innerHTML = `
+<span class="text-amber-400 font-bold">⚡ [EVENT] UPDATE ticket_passengers SET current_status = 'CAN' WHERE pnr = '2345678905';</span><br>
+<span class="text-slate-400">1. AFTER UPDATE Trigger fired on row ticket_passenger_id: 7</span><br>
+<span class="text-blue-300">2. Segment lock #3 for Berth WS25 marked RELEASED</span><br>
+<span class="text-emerald-400">3. RAC Search: Found Passenger Sneha Desai (PNR 2345678903, RAC 1)</span><br>
+<span class="text-emerald-300">   $\to$ PROMOTED TO CNF. Assigned Coach C1, Berth WS25. Lock re-assigned.</span><br>
+<span class="text-yellow-400">4. WL Search: Found Passenger Karthik Menon (PNR 2345678904, WL 1)</span><br>
+<span class="text-yellow-300">   $\to$ PROMOTED TO RAC 1. Queue updated.</span><br>
+<span class="text-purple-400">5. 10% clerkage deducted. Refund ₹855.00 credited to Payment Table.</span><br>
+<span class="text-green-400 font-bold">✓ 2 immutable audit records inserted into waitlist_promotion_audit_log.</span>
+            `;
+
+            // Update Audit Table UI
+            let tableHtml = '';
+            DB.waitlist_promotion_audit_log.slice(0, 5).forEach(row => {
+                tableHtml += `
+                <tr class="hover:bg-purple-50/50">
+                    <td class="p-2 text-slate-500">${row.time}</td>
+                    <td class="p-2 font-bold text-slate-800">${row.cancelled_pnr}</td>
+                    <td class="p-2 text-emerald-700 font-semibold">${row.freed_berth}</td>
+                    <td class="p-2 font-bold text-blue-700">${row.promoted_pnr}</td>
+                    <td class="p-2"><span class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">${row.shift}</span></td>
+                    <td class="p-2 text-emerald-600 font-bold">${row.refund}</td>
+                </tr>
+                `;
+            });
+            auditTable.innerHTML = tableHtml;
+        }
+
+        function resetCancellationUI() {
+            document.getElementById('badge-cancelled-status').className = 'status-badge status-CNF';
+            document.getElementById('badge-cancelled-status').textContent = 'CNF';
+            document.getElementById('card-cancelled').className = 'border-2 border-emerald-500 rounded-2xl p-5 bg-emerald-50/40 relative overflow-hidden transition-all';
+            document.getElementById('txt-cancelled-refund-tag').textContent = 'Fare: ₹950.00';
+
+            document.getElementById('badge-rac-status').className = 'status-badge status-RAC';
+            document.getElementById('badge-rac-status').textContent = 'RAC 1';
+            document.getElementById('card-promoted-rac').className = 'border-2 border-amber-500 rounded-2xl p-5 bg-amber-50/40 relative overflow-hidden transition-all';
+            document.getElementById('txt-rac-berth').textContent = 'Unallocated (Standing in Queue)';
+            document.getElementById('txt-rac-berth').className = 'font-mono font-bold text-amber-800';
+
+            document.getElementById('badge-wl-status').className = 'status-badge status-WL';
+            document.getElementById('badge-wl-status').textContent = 'WL 1';
+            document.getElementById('card-promoted-wl').className = 'border-2 border-rose-500 rounded-2xl p-5 bg-rose-50/40 relative overflow-hidden transition-all';
+            document.getElementById('txt-wl-berth').textContent = 'Unallocated (Waitlisted)';
+
+            document.getElementById('trigger-event-log').innerHTML = '<span class="text-slate-500">Waiting for ticket cancellation event...</span>';
+            document.getElementById('audit-log-table-body').innerHTML = '<tr class="text-slate-400 text-center"><td colspan="6" class="p-4">No cancellation events logged yet.</td></tr>';
+        }
+
+        // ==========================================
+        // TAB 4: PNR STATUS ENQUIRY
+        // ==========================================
+        function lookupPNR(pnrInput) {
+            const pnr = (pnrInput || '').trim();
+            const container = document.getElementById('pnr-result-card');
+            document.getElementById('pnr-input').value = pnr;
+
+            if (!pnr) {
+                container.innerHTML = '<p class="text-xs text-red-500">Please enter a valid 10-digit PNR.</p>';
                 return;
             }
 
-            let allocated = berthPref;
-            let priority = '';
+            const booking = DB.pnr_bookings.find(b => b.pnr_number === pnr);
+            const passengers = DB.ticket_passengers.filter(tp => tp.pnr_number === pnr);
 
-            // Smart Lower Berth Priority Logic
-            if (age >= 60 || (gender === 'Female' && age >= 45)) {
-                allocated = 'LB';
-                priority = '<div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-4"><p class="font-semibold">🎯 Smart Allocation: Lower Berth Priority Applied!</p><p class="text-sm">Passenger qualifies: ' + (age >= 60 ? 'Senior Citizen (age ≥60)' : 'Female (age ≥45)') + '</p></div>';
+            if (!booking) {
+                container.innerHTML = `
+                <div class="p-6 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
+                    <p class="font-bold text-sm">PNR Not Found (${pnr})</p>
+                    <p class="mt-1">Please try one of the verified seed PNRs: 2345678901, 2345678902, 2345678903, 2345678904, 2345678905</p>
+                </div>`;
+                return;
             }
 
-            const pnr = '234567' + Math.floor(Math.random() * 10000);
-            const sql = 'CALL sp_book_ticket_with_acid(1, 20607, CURRENT_DATE + 1, 1, 4, \'CC\', \'GN\', \'[{\"name\":\"' + name + '\",\"age\":' + age + ',\"gender\":\"' + gender + '\",\"berth_preference\":\"' + berthPref + '\"}]\', \'UPI\', @pnr, @status);';
+            const train = DB.trains.find(t => t.train_number === booking.train_number) || DB.trains[0];
 
-            let html = priority;
-            html += '<div class="border-2 border-green-500 rounded-lg p-6 bg-green-50">';
-            html += '<h3 class="text-2xl font-bold text-green-700 mb-4">✅ Booking Successful!</h3>';
-            html += '<div class="grid grid-cols-2 gap-4 mb-4">';
-            html += '<div><strong>PNR Number:</strong> ' + pnr + '</div>';
-            html += '<div><strong>Passenger:</strong> ' + name + '</div>';
-            html += '<div><strong>Age:</strong> ' + age + '</div>';
-            html += '<div><strong>Status:</strong> <span class="status-CNF">CONFIRMED</span></div>';
-            html += '<div><strong>Allocated:</strong> C1/' + allocated + '12</div>';
-            html += '<div><strong>Fare:</strong> ₹950.00</div>';
-            html += '</div>';
-            html += '<div class="sql-log">';
-            html += '-- Transaction Log --<br/>';
-            html += 'BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;<br/>';
-            html += sql + '<br/>';
-            html += 'INSERT INTO payment_transactions ...<br/>';
-            html += 'COMMIT;<br/>';
-            html += '<span class="text-green-400">✓ Transaction committed successfully</span>';
-            html += '</div>';
-            html += '</div>';
+            let html = `
+            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800 gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs uppercase tracking-widest text-blue-400 font-bold">Indian Railways Passenger Boarding Card</span>
+                            <span class="status-badge status-${booking.overall_status === 'CONFIRMED' ? 'CNF' : (booking.overall_status === 'PARTIAL' ? 'RAC' : 'WL')}">${booking.overall_status}</span>
+                        </div>
+                        <h3 class="text-2xl font-black font-mono tracking-wider mt-1">PNR: ${booking.pnr_number}</h3>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400">Class: <strong>${booking.class_code}</strong> | Quota: <strong>${booking.quota_type}</strong></span>
+                        <p class="text-lg font-black font-mono text-emerald-400">Paid: ₹${booking.total_fare_paid.toFixed(2)}</p>
+                    </div>
+                </div>
 
-            document.getElementById('booking-result').innerHTML = html;
+                <!-- Train & Journey Section -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5 bg-slate-800/50 p-4 rounded-xl border border-slate-700/60 text-xs">
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[10px]">Train Service</span>
+                        <p class="font-bold text-slate-100 text-sm mt-0.5">${train.train_number} - ${train.train_name}</p>
+                        <p class="text-slate-400 text-[11px]">Type: ${train.train_type} • Speed: ${train.base_speed_kmph} km/h</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[10px]">Route Segment</span>
+                        <p class="font-bold text-slate-100 text-sm mt-0.5">${booking.boarding_station} $\longrightarrow$ ${booking.destination_station}</p>
+                        <p class="text-slate-400 text-[11px]">Date of Journey: ${booking.journey_date}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 uppercase font-bold text-[10px]">Chart Status</span>
+                        <p class="font-bold ${booking.chart_prepared ? 'text-emerald-400' : 'text-amber-400'} text-sm mt-0.5">
+                            ${booking.chart_prepared ? 'Chart Prepared & Finalized' : 'Chart NOT Prepared'}
+                        </p>
+                        <p class="text-slate-400 text-[11px]">Station Stops: Stop Seq ${booking.from_stop_seq} to ${booking.to_stop_seq}</p>
+                    </div>
+                </div>
+
+                <!-- Passenger Details Manifest Table -->
+                <div class="overflow-x-auto">
+                    <span class="text-xs uppercase font-bold tracking-wider text-slate-400 block mb-2">Booked Travelers (ticket_passengers relation)</span>
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800/80 text-slate-300 uppercase font-bold text-[10px]">
+                            <tr>
+                                <th class="p-2.5">Passenger Name</th>
+                                <th class="p-2.5">Age / Gender</th>
+                                <th class="p-2.5">Booking Status</th>
+                                <th class="p-2.5">Current Live Status</th>
+                                <th class="p-2.5">Coach</th>
+                                <th class="p-2.5">Berth #</th>
+                                <th class="p-2.5">Berth Type</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            ${passengers.map(p => `
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="p-2.5 font-bold text-white">${p.passenger_name}</td>
+                                <td class="p-2.5 text-slate-300">${p.age} / ${p.gender}</td>
+                                <td class="p-2.5"><span class="status-badge status-${p.booking_status}">${p.booking_status}</span></td>
+                                <td class="p-2.5"><span class="status-badge status-${p.current_status}">${p.current_status} ${p.rac_or_wl_number ? '#' + p.rac_or_wl_number : ''}</span></td>
+                                <td class="p-2.5 font-mono font-bold text-amber-300">${p.allocated_coach || '-'}</td>
+                                <td class="p-2.5 font-mono font-bold text-amber-300">${p.allocated_berth_number || '-'}</td>
+                                <td class="p-2.5 text-slate-300">${p.allocated_berth_type || '-'}</td>
+                            </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            `;
+
+            container.innerHTML = html;
         }
 
-        // Simulate Cancellation & Auto-Promotion
-        function simulateCancellation() {
-            let html = '<div class="border-2 border-red-600 rounded-lg p-6 mb-6 bg-red-50">';
-            html += '<h3 class="text-2xl font-bold text-red-700 mb-4">🔥 Cancellation Processed</h3>';
-            html += '<p class="mb-2"><strong>Cancelled PNR:</strong> 2345678905 (Arun Kumar)</p>';
-            html += '<p class="mb-2"><strong>Status:</strong> <span class="status-CAN">CANCELLED</span></p>';
-            html += '<p class="mb-2"><strong>Refund Amount:</strong> ₹855.00 (10% clerkage deducted)</p>';
-            html += '<p class="mb-4"><strong>Freed Berth:</strong> C1/WS25</p>';
-            html += '<div class="sql-log">UPDATE ticket_passengers SET current_status = \'CAN\' WHERE pnr_number = \'2345678905\';<br/><span class="text-yellow-400">⚡ Trigger trg_auto_promote_on_cancellation FIRED</span></div>';
-            html += '</div>';
+        // ==========================================
+        // TAB 5: STATION DIGITAL DISPLAY BOARD
+        // ==========================================
+        function renderStationDisplayBoard() {
+            const station = document.getElementById('display-station-selector').value;
+            const tbody = document.getElementById('led-board-tbody');
 
-            html += '<div class="grid grid-cols-2 gap-6">';
-            
-            // RAC to CNF promotion
-            html += '<div class="promotion-anim border-2 border-green-600 rounded-lg p-6 bg-green-50">';
-            html += '<h3 class="text-xl font-bold text-green-700 mb-4">✅ RAC 1 → CNF Promotion</h3>';
-            html += '<p class="mb-2"><strong>PNR:</strong> 2345678903</p>';
-            html += '<p class="mb-2"><strong>Passenger:</strong> Sneha Desai</p>';
-            html += '<p class="mb-2"><strong>Old Status:</strong> <span class="status-RAC">RAC 1</span></p>';
-            html += '<p class="mb-2"><strong>New Status:</strong> <span class="status-CNF">CONFIRMED</span></p>';
-            html += '<p class="mb-4"><strong>Allocated:</strong> C1/WS25 (freed berth)</p>';
-            html += '<div class="text-sm text-gray-700">UPDATE ticket_passengers SET current_status = \'CNF\', allocated_coach = \'C1\', allocated_berth_number = \'WS25\' WHERE ticket_passenger_id = 5;</div>';
-            html += '</div>';
+            const displays = {
+                'SBC': [
+                    { no: 20607, name: 'VANDE BHARAT EXP', pf: 7, arr: '10:15', dep: '10:20', halt: '5m', dest: 'MYSURU JN (MYS)', status: 'ON TIME' },
+                    { no: 12028, name: 'SHATABDI EXPRESS', pf: 1, arr: 'ORIGIN', dep: '06:00', halt: '-', dest: 'CHENNAI CTRL (MAS)', status: 'ON TIME' },
+                    { no: 12627, name: 'KARNATAKA EXP', pf: 4, arr: 'ORIGIN', dep: '19:20', halt: '-', dest: 'NEW DELHI (NDLS)', status: 'ON TIME' },
+                    { no: 22691, name: 'RAJDHANI EXPRESS', pf: 8, arr: 'ORIGIN', dep: '20:00', halt: '-', dest: 'NEW DELHI (NDLS)', status: 'ON TIME' }
+                ],
+                'MAS': [
+                    { no: 20607, name: 'VANDE BHARAT EXP', pf: 2, arr: 'ORIGIN', dep: '05:50', halt: '-', dest: 'MYSURU JN (MYS)', status: 'ON TIME' },
+                    { no: 12028, name: 'SHATABDI EXPRESS', pf: 1, arr: '11:00', dep: 'TERM', halt: '-', dest: 'TERMINATED', status: 'ON TIME' },
+                    { no: 12601, name: 'MANGALORE MAIL', pf: 5, arr: 'ORIGIN', dep: '20:10', halt: '-', dest: 'MANGALURU CTRL', status: 'ON TIME' }
+                ],
+                'MYS': [
+                    { no: 20607, name: 'VANDE BHARAT EXP', pf: 1, arr: '12:20', dep: 'TERM', halt: '-', dest: 'TERMINATED', status: 'ON TIME' },
+                    { no: 16216, name: 'CHAMUNDI EXP', pf: 2, arr: '06:45', dep: 'ORIGIN', halt: '-', dest: 'KSR BENGALURU', status: 'ON TIME' }
+                ],
+                'NDLS': [
+                    { no: 22691, name: 'RAJDHANI EXP', pf: 14, arr: '05:30', dep: 'TERM', halt: '-', dest: 'TERMINATED', status: 'ON TIME' },
+                    { no: 12627, name: 'KARNATAKA EXP', pf: 3, arr: '09:00', dep: 'TERM', halt: '-', dest: 'TERMINATED', status: 'ON TIME' }
+                ]
+            };
 
-            // WL to RAC promotion
-            html += '<div class="promotion-anim border-2 border-yellow-600 rounded-lg p-6 bg-yellow-50" style="animation-delay: 0.3s">';
-            html += '<h3 class="text-xl font-bold text-yellow-700 mb-4">⏳ WL 1 → RAC Promotion</h3>';
-            html += '<p class="mb-2"><strong>PNR:</strong> 2345678904</p>';
-            html += '<p class="mb-2"><strong>Passenger:</strong> Karthik Menon</p>';
-            html += '<p class="mb-2"><strong>Old Status:</strong> <span class="status-WL">WL 1</span></p>';
-            html += '<p class="mb-2"><strong>New Status:</strong> <span class="status-RAC">RAC 1</span></p>';
-            html += '<p class="mb-4"><strong>Queue Updated:</strong> All WL numbers decremented</p>';
-            html += '<div class="text-sm text-gray-700">UPDATE ticket_passengers SET current_status = \'RAC\', rac_or_wl_number = 1 WHERE ticket_passenger_id = 6;</div>';
-            html += '</div>';
+            const trains = displays[station] || displays['SBC'];
 
-            html += '</div>';
+            let html = '';
+            trains.forEach(t => {
+                html += `
+                <tr class="hover:bg-amber-500/5 transition">
+                    <td class="p-3 font-bold text-amber-300">${t.no}</td>
+                    <td class="p-3 font-semibold text-amber-200">${t.name}</td>
+                    <td class="p-3 font-bold text-white text-center bg-slate-800/80 rounded my-1">${t.pf}</td>
+                    <td class="p-3 text-amber-100">${t.arr}</td>
+                    <td class="p-3 text-amber-100">${t.dep}</td>
+                    <td class="p-3 text-amber-400/80">${t.halt}</td>
+                    <td class="p-3 font-semibold text-amber-300">${t.dest}</td>
+                    <td class="p-3 text-right">
+                        <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-500/50 px-2 py-0.5 rounded font-bold">${t.status}</span>
+                    </td>
+                </tr>
+                `;
+            });
 
-            document.getElementById('promotion-log').innerHTML = html;
-
-            // Audit Log Table
-            setTimeout(() => {
-                let auditHtml = '<div class="mt-6 border-2 border-purple-500 rounded-lg p-6 bg-purple-50">';
-                auditHtml += '<h3 class="text-xl font-bold text-purple-700 mb-4">📋 Waitlist Promotion Audit Log</h3>';
-                auditHtml += '<div class="overflow-x-auto"><table class="w-full text-sm">';
-                auditHtml += '<thead class="bg-purple-100"><tr><th class="p-2">Timestamp</th><th>Cancelled PNR</th><th>Freed Berth</th><th>Promoted PNR</th><th>Previous</th><th>New</th></tr></thead>';
-                auditHtml += '<tbody>';
-                auditHtml += '<tr class="border-t"><td class="p-2">' + new Date().toLocaleString() + '</td><td>2345678905</td><td>C1/WS25</td><td>2345678903</td><td>RAC</td><td>CNF</td></tr>';
-                auditHtml += '<tr class="border-t"><td class="p-2">' + new Date().toLocaleString() + '</td><td>-</td><td>-</td><td>2345678904</td><td>WL</td><td>RAC</td></tr>';
-                auditHtml += '</tbody></table></div>';
-                auditHtml += '</div>';
-                document.getElementById('audit-log').innerHTML = auditHtml;
-            }, 1000);
+            tbody.innerHTML = html;
         }
 
-        // Admin: Load Table Data
-        function loadTableData() {
-            const table = document.getElementById('admin-table').value;
-            let html = '<table class="w-full border text-sm"><thead class="bg-gray-100"><tr>';
-            
-            if (table === 'pnr_bookings') {
-                html += '<th class="p-2 border">PNR</th><th class="p-2 border">User</th><th class="p-2 border">Train</th><th class="p-2 border">Journey Date</th><th class="p-2 border">Status</th><th class="p-2 border">Fare</th></tr></thead><tbody>';
-                dbState.bookings.forEach(b => {
-                    html += '<tr><td class="p-2 border">' + b.pnr + '</td><td class="p-2 border">' + b.user + '</td><td class="p-2 border">' + b.train + '</td><td class="p-2 border">' + b.date + '</td><td class="p-2 border">' + b.status + '</td><td class="p-2 border">₹' + b.fare + '</td></tr>';
-                });
-            } else if (table === 'ticket_passengers') {
-                html += '<th class="p-2 border">ID</th><th class="p-2 border">PNR</th><th class="p-2 border">Name</th><th class="p-2 border">Age</th><th class="p-2 border">Status</th><th class="p-2 border">Coach/Berth</th><th class="p-2 border">RAC/WL#</th></tr></thead><tbody>';
-                dbState.passengers.forEach(p => {
-                    html += '<tr><td class="p-2 border">' + p.id + '</td><td class="p-2 border">' + p.pnr + '</td><td class="p-2 border">' + p.name + '</td><td class="p-2 border">' + p.age + '</td><td class="p-2 border"><span class="status-' + p.status + '">' + p.status + '</span></td><td class="p-2 border">' + (p.coach ? p.coach + '/' + p.berth : '-') + '</td><td class="p-2 border">' + (p.rac_wl || '-') + '</td></tr>';
-                });
+        // ==========================================
+        // TAB 6: CHART PREPARATION PROCEDURE
+        // ==========================================
+        function executeChartPreparation() {
+            const trainNo = parseInt(document.getElementById('chart-train-select').value);
+            const pill = document.getElementById('chart-status-pill');
+            const notice = document.getElementById('chart-refund-notice');
+
+            // Mark chart prepared in DB
+            DB.pnr_bookings.forEach(b => {
+                if (b.train_number === trainNo) b.chart_prepared = true;
+            });
+
+            pill.className = 'w-full text-center py-2 px-3 rounded-xl font-bold text-xs bg-emerald-100 text-emerald-800 border border-emerald-300';
+            pill.innerHTML = '✓ Chart Finalized! Bookings Locked & Full Refund Auto-Issued to Remaining WL';
+
+            notice.classList.remove('hidden');
+            notice.innerHTML = `
+            <strong>⚡ Stored Procedure sp_prepare_reservation_chart Completed:</strong><br>
+            • Train #${trainNo} departure bookings permanently locked.<br>
+            • Final coach charts generated for onboard Travelling Ticket Examiner (TTE).<br>
+            • Unallocated Waitlisted passenger (Karthik Menon, PNR 2345678904) received an automatic <strong>100% full refund (₹550.00)</strong> with zero clerkage deductions per Indian Railways rules.
+            `;
+
+            renderChartManifest();
+        }
+
+        function renderChartManifest() {
+            const trainNo = parseInt(document.getElementById('chart-train-select').value);
+            const tbody = document.getElementById('chart-manifest-tbody');
+            const passengers = DB.ticket_passengers.filter(tp => tp.current_status === 'CNF');
+
+            document.getElementById('chart-passenger-count').textContent = `Total Confirmed Berths: ${passengers.length}`;
+
+            let html = '';
+            passengers.forEach(p => {
+                html += `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-bold text-blue-700">${p.allocated_coach || 'C1'}</td>
+                    <td class="p-3 font-mono font-bold text-slate-900">${p.allocated_berth_number || '15'}</td>
+                    <td class="p-3 text-slate-600">${p.allocated_berth_type || 'WS'}</td>
+                    <td class="p-3 font-bold text-slate-900">${p.passenger_name}</td>
+                    <td class="p-3 text-slate-500">${p.age} / ${p.gender}</td>
+                    <td class="p-3 font-mono text-slate-700">${p.pnr_number}</td>
+                    <td class="p-3 text-slate-600">MAS $\to$ MYS</td>
+                    <td class="p-3 text-right"><span class="status-badge status-CNF">CONFIRMED</span></td>
+                </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // ==========================================
+        // TAB 7: REVENUE ANALYTICS VIEW
+        // ==========================================
+        function renderRevenueAnalytics() {
+            const tbody = document.getElementById('revenue-analytics-tbody');
+            const data = [
+                { no: '20607', name: 'MAS-MYS Vande Bharat', type: 'Vande Bharat', occ: 92.4, base: 74200, surge: 22260, clerkage: 2850, net: 99310 },
+                { no: '12028', name: 'SBC-MAS Shatabdi', type: 'Shatabdi', occ: 88.0, base: 45600, surge: 4560, clerkage: 1200, net: 51360 },
+                { no: '22691', name: 'Bengaluru Rajdhani', type: 'Rajdhani', occ: 96.5, base: 52000, surge: 11600, clerkage: 1900, net: 65500 },
+                { no: '12627', name: 'Karnataka Express', type: 'Superfast', occ: 72.8, base: 12850, surge: 0, clerkage: 900, net: 13750 }
+            ];
+
+            let html = '';
+            data.forEach(r => {
+                html += `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-slate-900">${r.no} - ${r.name}</td>
+                    <td class="p-3"><span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${r.type}</span></td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-blue-600 h-full rounded-full" style="width: ${r.occ}%"></div>
+                            </div>
+                            <span class="font-mono font-bold text-xs">${r.occ}%</span>
+                        </div>
+                    </td>
+                    <td class="p-3 font-mono">₹${r.base.toLocaleString()}</td>
+                    <td class="p-3 font-mono text-amber-600 font-semibold">+₹${r.surge.toLocaleString()}</td>
+                    <td class="p-3 font-mono text-purple-600">₹${r.clerkage.toLocaleString()}</td>
+                    <td class="p-3 font-mono text-emerald-700 font-black text-right">₹${r.net.toLocaleString()}</td>
+                </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // ==========================================
+        // TAB 9: ADMIN SQL CONSOLE & INSPECTOR
+        // ==========================================
+        function renderSelectedAdminTable() {
+            const tableKey = document.getElementById('admin-table-selector').value;
+            const container = document.getElementById('admin-table-container');
+            const badge = document.getElementById('admin-row-count-badge');
+
+            let records = DB[tableKey];
+
+            // If it's a view, generate synthetic view data
+            if (!records && tableKey === 'vw_live_seat_availability_matrix') {
+                records = [
+                    { train_number: 20607, train_name: 'MAS-MYS Vande Bharat', class_code: 'CC', from: 'MAS', to: 'MYS', available_cnf: 212, rac: 1, wl: 1 },
+                    { train_number: 20607, train_name: 'MAS-MYS Vande Bharat', class_code: 'EC', from: 'MAS', to: 'MYS', available_cnf: 42, rac: 0, wl: 0 },
+                    { train_number: 12028, train_name: 'SBC-MAS Shatabdi', class_code: 'CC', from: 'SBC', to: 'MAS', available_cnf: 168, rac: 0, wl: 0 }
+                ];
+            } else if (!records && tableKey === 'vw_pnr_complete_status') {
+                records = DB.ticket_passengers.map(p => ({
+                    pnr: p.pnr_number, passenger: p.passenger_name, age: p.age, status: p.current_status, coach: p.allocated_coach, berth: p.allocated_berth_number, fare: p.fare_component
+                }));
+            } else if (!records && tableKey === 'vw_railway_revenue_analytics') {
+                records = [
+                    { train_number: 20607, occupancy_pct: '92.4%', gross_fare: 96460, surge_yield: 22260, cancellation_loss: 2850 }
+                ];
+            } else if (!records) {
+                records = [];
             }
-            
+
+            badge.textContent = `Showing ${records.length} records`;
+
+            if (records.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Table currently empty.</div>';
+                return;
+            }
+
+            const columns = Object.keys(records[0]);
+            let html = '<table class="w-full text-left text-xs font-mono"><thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px] sticky top-0 border-b border-slate-200"><tr>';
+            columns.forEach(col => {
+                html += `<th class="p-2.5 whitespace-nowrap">${col}</th>`;
+            });
+            html += '</tr></thead><tbody class="divide-y divide-slate-100">';
+
+            records.forEach(row => {
+                html += '<tr class="hover:bg-slate-50">';
+                columns.forEach(col => {
+                    let val = row[col];
+                    if (val === null || val === undefined) val = '<span class="text-slate-300">NULL</span>';
+                    else if (typeof val === 'boolean') val = val ? '<span class="text-emerald-600 font-bold">TRUE</span>' : '<span class="text-rose-600 font-bold">FALSE</span>';
+                    html += `<td class="p-2.5 whitespace-nowrap">${val}</td>`;
+                });
+                html += '</tr>';
+            });
             html += '</tbody></table>';
-            document.getElementById('table-data').innerHTML = html;
+
+            container.innerHTML = html;
         }
 
-        // Execute SQL
-        function executeSQL() {
-            const query = document.getElementById('sql-query').value;
-            let result = '<div class="sql-log">';
-            result += '-- Query Executed --<br/>' + query.replace(/\n/g, '<br/>') + '<br/><br/>';
-            result += '-- Results (3 rows) --<br/>';
-            result += '<span class="text-green-400">✓ Query executed successfully in 0.042s</span>';
-            result += '</div>';
-            document.getElementById('sql-result').innerHTML = result;
+        function setQuickSQL(query) {
+            document.getElementById('sql-query-input').value = query;
+            runConsoleSQL();
         }
 
-        // Load default table on page load
-        window.onload = () => loadTableData();
+        function runConsoleSQL() {
+            const query = document.getElementById('sql-query-input').value.trim();
+            const output = document.getElementById('sql-terminal-output');
+            const timeTag = document.getElementById('sql-exec-time');
+
+            output.classList.remove('hidden');
+            timeTag.textContent = `Executed in 0.003s (In-Memory Planner)`;
+
+            let resultRows = [];
+            const upper = query.toUpperCase();
+
+            if (upper.includes('TICKET_PASSENGERS')) {
+                resultRows = DB.ticket_passengers;
+                if (upper.includes("CURRENT_STATUS = 'CNF'")) {
+                    resultRows = resultRows.filter(p => p.current_status === 'CNF');
+                }
+            } else if (upper.includes('WAITLIST_PROMOTION_AUDIT_LOG')) {
+                resultRows = DB.waitlist_promotion_audit_log;
+            } else if (upper.includes('BERTH_SEGMENT_LOCKS')) {
+                resultRows = DB.berth_segment_locks;
+            } else if (upper.includes('PNR_BOOKINGS')) {
+                resultRows = DB.pnr_bookings;
+            } else {
+                resultRows = DB.ticket_passengers.slice(0, 5);
+            }
+
+            if (resultRows.length === 0) {
+                output.innerHTML = `<span class="text-amber-400">Query returned 0 rows.</span>`;
+                return;
+            }
+
+            const cols = Object.keys(resultRows[0]);
+            let resHtml = `<span class="text-emerald-400 font-bold">Query: ${query}</span><br><br>`;
+            resHtml += `<div class="overflow-x-auto"><table class="w-full text-left text-[11px] text-slate-300"><thead class="text-slate-500 border-b border-slate-700"><tr>`;
+            cols.forEach(c => resHtml += `<th class="p-1.5">${c}</th>`);
+            resHtml += `</tr></thead><tbody>`;
+            resultRows.forEach(r => {
+                resHtml += `<tr class="border-b border-slate-800">`;
+                cols.forEach(c => resHtml += `<td class="p-1.5">${r[c] !== null ? r[c] : 'NULL'}</td>`);
+                resHtml += `</tr>`;
+            });
+            resHtml += `</tbody></table></div>`;
+            resHtml += `<br><span class="text-emerald-400">✓ ${resultRows.length} rows retrieved.</span>`;
+
+            output.innerHTML = resHtml;
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            // Set journey date input to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateStr = tomorrow.toISOString().split('T')[0];
+            
+            if (document.getElementById('search-date')) document.getElementById('search-date').value = dateStr;
+            if (document.getElementById('chart-date-input')) document.getElementById('chart-date-input').value = dateStr;
+
+            renderTrainSearchResults();
+            checkDemographicRules();
+        };
     </script>
 </body>
 </html>

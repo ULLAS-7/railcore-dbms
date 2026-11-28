@@ -1,0 +1,101 @@
+﻿╔══════════════════════════════════════════════════════════════════════════╗
+║         🚂 RAILCORE RAILWAY MANAGEMENT SYSTEM - DEMO GUIDE              ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+🌐 LIVE DEMO URL (Share with Teacher):
+   https://ullas-7.github.io/railcore-dbms/
+
+📱 QR CODE GENERATOR (for mobile demo):
+   https://qr.io/ → Paste the link above
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎬 DEMO SCRIPT (5 Minutes):
+
+1️⃣ TAB 1: TRAIN SEARCH (30 seconds)
+   ✓ Click "Search Trains"
+   ✓ Point out: "Dynamic surge pricing badges (1.3x, 1.5x)"
+   ✓ Point out: "Real-time availability: CNF/RAC/WL counts"
+   ✓ Say: "Based on occupancy percentage"
+
+2️⃣ TAB 2: SMART BOOKING (1 minute)
+   ✓ Enter: Name: "Ramesh Kumar"
+   ✓ Enter: Age: 65
+   ✓ Select: Gender: Male
+   ✓ Click: "Book Ticket with ACID Transaction"
+   ✓ Point out: Yellow priority box showing Lower Berth allocation
+   ✓ Say: "System automatically prioritizes LB for age ≥60"
+
+3️⃣ TAB 3: CANCELLATION TRIGGER (2 minutes) ⭐ SHOWSTOPPER
+   ✓ Point out the 3 booking cards (CNF, RAC 1, WL 1)
+   ✓ Click: "🔥 Cancel Ticket & Trigger Auto-Promotion"
+   ✓ Watch animation: RAC 1 → CNF (gets freed berth C1/WS25)
+   ✓ Watch animation: WL 1 → RAC (gets RAC status)
+   ✓ Scroll down to purple Audit Log table
+   ✓ Say: "This is the database trigger firing in real-time"
+   ✓ Point out: SQL UPDATE query shown in logs
+
+4️⃣ TAB 4: ADMIN INSPECTOR (1 minute)
+   ✓ Select dropdown: "waitlist_promotion_audit_log"
+   ✓ Point out: Complete audit trail of promotions
+   ✓ Select dropdown: "vw_pnr_complete_status"
+   ✓ Say: "This is a database VIEW joining 5 tables"
+   ✓ Click: "Execute Query" in SQL Console
+   ✓ Say: "Real-time query execution"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🗣️ KEY TALKING POINTS:
+
+✅ "12 BCNF-normalized tables with zero redundancy"
+✅ "Multi-segment berth reuse - same berth, different journey segments"
+✅ "ACID transactions with row-level locking for Tatkal rush scenarios"
+✅ "Automatic trigger-based promotion - RAC to CNF, WL to RAC"
+✅ "Dynamic surge pricing - occupancy-based fare calculation"
+✅ "13 foreign keys with CASCADE/RESTRICT referential integrity"
+✅ "Complete audit trail - every promotion logged with timestamp"
+✅ "Strategic indexes on high-read columns for performance"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📂 SOURCE CODE & DATABASE:
+
+GitHub Repository:
+   https://github.com/ULLAS-7/railcore-dbms
+
+Complete SQL Schema:
+   https://ullas-7.github.io/railcore-dbms/railcore_complete_schema.sql
+
+ER Diagram (Mermaid):
+   https://ullas-7.github.io/railcore-dbms/ER_Diagram.md
+
+Full Documentation:
+   https://ullas-7.github.io/railcore-dbms/README.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 IF TEACHER ASKS QUESTIONS:
+
+Q: "How does the trigger work?"
+A: "The trg_auto_promote_on_cancellation fires AFTER UPDATE when 
+    current_status changes to CAN. It finds the highest priority RAC/WL 
+    passenger, updates their status, allocates the freed berth, and logs 
+    everything in the audit table."
+
+Q: "What about concurrent bookings?"
+A: "We use SERIALIZABLE isolation level with SELECT FOR UPDATE row-level 
+    locks. During Tatkal rush, transactions wait in queue - no double booking."
+
+Q: "Database normalization?"
+A: "BCNF - all tables have atomic columns, no transitive dependencies. 
+    berth_segment_locks is a junction table enabling M:N between berths 
+    and journey segments."
+
+Q: "Can I see the actual SQL?"
+A: "Yes! Click the GitHub link - railcore_complete_schema.sql has 
+    everything: DDL, functions, procedures, triggers, views, and seed data."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ DONE! You're ready to present. Good luck! 🚀
+

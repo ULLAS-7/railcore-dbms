@@ -1,4 +1,5 @@
-# Quick Python web server starter
-cd "c:\Users\ullas\OneDrive\Desktop\DBMS"
-python -m http.server 8080
-# Then open: http://localhost:8080/railcore_dashboard.html
+@echo off
+echo Starting RailCore DBMS Local Web Server...
+cd /d "%~dp0"
+python server.py
+pause

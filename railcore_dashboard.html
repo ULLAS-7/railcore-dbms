@@ -5,70 +5,118 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RailCore — Intelligent Railway Reservation & Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f4f8; color: #0f172a; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #eef2f6;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
-        .card-surface { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(11, 31, 58, 0.05), 0 1px 2px rgba(11, 31, 58, 0.03); }
-        .navy-bar { background-color: #0b1f3a; }
+        .tabular { font-variant-numeric: tabular-nums; }
+        .card-surface {
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            box-shadow: 0 1px 3px rgba(11, 31, 58, 0.06), 0 1px 2px rgba(11, 31, 58, 0.03);
+        }
+        .navy-header {
+            background-color: #0b1f3a;
+            background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .nav-pill { display: inline-flex; align-items: center; gap: 6px; }
+        .nav-pill svg { width: 14px; height: 14px; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
-    <div id="toast-box" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
 
-    <!-- Top Brand Header (Deep Railway Navy) -->
+    <!-- Top Brand Bar -->
     <header class="sticky top-0 z-40 shadow-sm">
-        <div class="navy-bar text-white border-b border-slate-800">
+        <div class="navy-header text-white border-b border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-sm tracking-tight border border-teal-400/40">
-                        RC
+                    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs border border-teal-400/40">
+                        <i data-lucide="train-front" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-white text-base tracking-tight">RailCore</span>
-                            <span class="text-[10px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 px-1.5 py-0.5 rounded">v3.0</span>
-                            <span id="engine-status-badge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-800/90 border border-slate-700 px-2.5 py-0.5 rounded-full">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-extrabold text-white text-lg tracking-tight">RailCore</span>
+                            <span class="text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 px-2 py-0.5 rounded-md">v3.0</span>
+                            <span id="engine-status-badge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-300 bg-slate-900/80 border border-slate-700 px-2.5 py-0.5 rounded-full">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                 Initializing DB...
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-300 hidden sm:block">Intelligent Railway Reservation &amp; Management System</p>
+                        <p class="text-xs text-slate-300 hidden sm:block">Intelligent Railway Reservation &amp; Relational Database Platform</p>
                     </div>
                 </div>
 
-                <div id="auth-header-box" class="flex items-center gap-2.5"></div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="navigate('docs')" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg transition">
+                        <i data-lucide="presentation" class="w-3.5 h-3.5 text-teal-300"></i>
+                        <span>Professor Demo</span>
+                    </button>
+                    <div id="auth-header-box" class="flex items-center gap-2.5"></div>
+                </div>
             </div>
         </div>
 
-        <!-- Secondary Navigation Ribbon -->
+        <!-- Secondary Navigation Bar -->
         <div class="bg-white border-b border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6">
-                <nav class="flex items-center gap-4 overflow-x-auto py-2 text-xs">
-                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
+                <nav class="flex items-center gap-3 overflow-x-auto py-2.5 text-xs">
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2">Passenger</span>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="search" onclick="navigate('search')">Search Trains</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="bookings" onclick="navigate('bookings')">My Bookings</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="pnr" onclick="navigate('pnr')">PNR Status</button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="search" onclick="navigate('search')">
+                            <i data-lucide="search"></i> Search Trains
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="bookings" onclick="navigate('bookings')">
+                            <i data-lucide="ticket"></i> My Bookings
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="pnr" onclick="navigate('pnr')">
+                            <i data-lucide="file-search"></i> PNR Status
+                        </button>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2">Admin</span>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="admin-overview" onclick="navigate('admin-overview')">Overview</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="admin-manage" onclick="navigate('admin-manage')">Railway Mgmt</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="admin-reservations" onclick="navigate('admin-reservations')">Reservations</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="admin-analytics" onclick="navigate('admin-analytics')">Analytics</button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="admin-overview" onclick="navigate('admin-overview')">
+                            <i data-lucide="layout-dashboard"></i> Overview
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="admin-manage" onclick="navigate('admin-manage')">
+                            <i data-lucide="sliders-horizontal"></i> Railway Mgmt
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="admin-reservations" onclick="navigate('admin-reservations')">
+                            <i data-lucide="clipboard-list"></i> Reservations
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="admin-analytics" onclick="navigate('admin-analytics')">
+                            <i data-lucide="bar-chart-3"></i> Analytics
+                        </button>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-teal-50/70 border border-teal-200/70 p-1 rounded-lg shrink-0">
+                    <div class="flex items-center gap-1 bg-teal-50/80 border border-teal-200/80 p-1 rounded-xl shrink-0">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 px-2">DBMS</span>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="sql-studio" onclick="navigate('sql-studio')">SQL Studio</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="concurrency" onclick="navigate('concurrency')">Segments &amp; Concurrency</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="db-model" onclick="navigate('db-model')">Database Model</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="dbms-lab" onclick="navigate('dbms-lab')">DBMS Lab</button>
-                        <button class="nav-pill px-2.5 py-1.5 rounded-md font-semibold transition" data-section="docs" onclick="navigate('docs')">Project Docs</button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="sql-studio" onclick="navigate('sql-studio')">
+                            <i data-lucide="terminal"></i> SQL Studio
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="concurrency" onclick="navigate('concurrency')">
+                            <i data-lucide="git-merge"></i> Segments &amp; Concurrency
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="db-model" onclick="navigate('db-model')">
+                            <i data-lucide="network"></i> Database Model
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="dbms-lab" onclick="navigate('dbms-lab')">
+                            <i data-lucide="flask-conical"></i> DBMS Lab
+                        </button>
+                        <button class="nav-pill px-3 py-1.5 rounded-lg font-semibold transition" data-section="docs" onclick="navigate('docs')">
+                            <i data-lucide="folder-open"></i> Project Docs
+                        </button>
                     </div>
                 </nav>
             </div>
@@ -76,46 +124,50 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-1 w-full">
 
         <!-- =============================================================== -->
         <!-- PASSENGER: SEARCH TRAINS                                        -->
         <!-- =============================================================== -->
-        <section id="sec-search" class="app-section space-y-5">
-            <!-- Hero Search Card -->
+        <section id="sec-search" class="app-section space-y-6">
             <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white">
-                <div class="navy-bar px-6 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+                <div class="navy-header px-6 py-5 text-white flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 class="text-lg font-bold tracking-tight">Book Train Tickets</h1>
-                        <p class="text-xs text-slate-300">Real-time route-leg availability with segment-aware berth reuse &amp; dynamic fare calculation.</p>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300 mb-1">
+                            <i data-lucide="route" class="w-3.5 h-3.5"></i> Segment-Aware Reservation Engine
+                        </span>
+                        <h1 class="text-xl font-bold tracking-tight">Search Trains &amp; Live Seat Availability</h1>
+                        <p class="text-xs text-slate-300 mt-0.5">Every search queries <code class="font-mono text-teal-200">train_runs</code>, <code class="font-mono text-teal-200">train_route_stops</code>, and <code class="font-mono text-teal-200">seat_allocations</code> in real time.</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span class="text-slate-400 mr-1">Popular Corridors:</span>
-                        <button onclick="setQuickRoute('MYS','MAS')" class="bg-slate-800 hover:bg-teal-700 text-slate-200 px-2.5 py-1 rounded-md border border-slate-700 transition font-medium">MYS → MAS</button>
-                        <button onclick="setQuickRoute('MAS','MYS')" class="bg-slate-800 hover:bg-teal-700 text-slate-200 px-2.5 py-1 rounded-md border border-slate-700 transition font-medium">MAS → MYS</button>
-                        <button onclick="setQuickRoute('SBC','NDLS')" class="bg-slate-800 hover:bg-teal-700 text-slate-200 px-2.5 py-1 rounded-md border border-slate-700 transition font-medium">SBC → NDLS</button>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="text-slate-400 text-[11px]">Popular Routes:</span>
+                        <button onclick="setQuickRoute('MYS','MAS')" class="bg-slate-800/90 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg border border-slate-700 transition font-medium">MYS → MAS</button>
+                        <button onclick="setQuickRoute('MAS','MYS')" class="bg-slate-800/90 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg border border-slate-700 transition font-medium">MAS → MYS</button>
+                        <button onclick="setQuickRoute('SBC','NDLS')" class="bg-slate-800/90 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg border border-slate-700 transition font-medium">SBC → NDLS</button>
                     </div>
                 </div>
 
-                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
                     <div class="lg:col-span-3">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">From Station</label>
-                        <select id="search-from" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-xs font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none"></select>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">From Station</label>
+                        <select id="search-from" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none"></select>
                     </div>
-                    <div class="lg:col-span-1 flex justify-center">
-                        <button type="button" onclick="swapStations()" title="Swap Stations" class="w-9 h-9 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center transition">⇄</button>
+                    <div class="lg:col-span-1 flex justify-center pb-0.5">
+                        <button type="button" onclick="swapStations()" title="Swap Stations" class="w-10 h-10 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition shadow-xs">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        </button>
                     </div>
                     <div class="lg:col-span-3">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">To Station</label>
-                        <select id="search-to" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-xs font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none"></select>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">To Station</label>
+                        <select id="search-to" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none"></select>
                     </div>
                     <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Journey Date</label>
-                        <input id="search-date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Journey Date</label>
+                        <input id="search-date" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
                     </div>
                     <div class="lg:col-span-1">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Class</label>
-                        <select id="search-class" class="w-full border border-slate-300 rounded-lg px-2 py-2.5 text-xs font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Class</label>
+                        <select id="search-class" class="w-full border border-slate-300 rounded-xl px-2.5 py-2.5 text-sm font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
                             <option value="ALL">All</option>
                             <option value="CC">CC</option>
                             <option value="EC">EC</option>
@@ -126,8 +178,8 @@
                         </select>
                     </div>
                     <div class="lg:col-span-2">
-                        <button onclick="runSearch()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg shadow-sm transition">
-                            Search Trains
+                        <button onclick="runSearch()" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold py-2.5 px-4 rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2">
+                            <i data-lucide="search" class="w-4 h-4"></i> Search Trains
                         </button>
                     </div>
                 </div>
@@ -139,11 +191,11 @@
         <!-- =============================================================== -->
         <!-- PASSENGER: MY BOOKINGS                                          -->
         <!-- =============================================================== -->
-        <section id="sec-bookings" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-blue-700">
+        <section id="sec-bookings" class="app-section hidden space-y-5">
+            <div class="card-surface rounded-2xl p-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-blue-700">
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900">My Bookings</h1>
-                    <p class="text-xs text-slate-500">Persisted reservations, coach/berth allocations, printable E-Tickets, and trigger-driven cancellations.</p>
+                    <h1 class="text-xl font-bold text-slate-900">My Bookings</h1>
+                    <p class="text-sm text-slate-500 mt-0.5">Persisted reservations, coach/berth allocations, printable E-Tickets, and trigger-driven cancellations.</p>
                 </div>
             </div>
             <div id="my-bookings-list" class="space-y-4"></div>
@@ -152,20 +204,22 @@
         <!-- =============================================================== -->
         <!-- PASSENGER: PNR STATUS                                           -->
         <!-- =============================================================== -->
-        <section id="sec-pnr" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-teal-600">
-                <h1 class="text-lg font-bold text-slate-900">PNR Status Enquiry</h1>
-                <p class="text-xs text-slate-500 mb-4">Public visitors see minimal redacted status; signed-in owners and Teacher/Admin see full passenger details.</p>
-                <div class="flex flex-wrap gap-2 mb-3">
-                    <input id="pnr-search-input" type="text" maxlength="10" placeholder="Enter 10-digit PNR (e.g. 2345678901)" class="w-72 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-slate-50 focus:bg-white">
-                    <button onclick="runPnrLookup()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Check Status</button>
+        <section id="sec-pnr" class="app-section hidden space-y-5">
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-teal-600">
+                <h1 class="text-xl font-bold text-slate-900">PNR Status Enquiry</h1>
+                <p class="text-sm text-slate-500 mt-0.5 mb-5">Public visitors see minimal redacted status; signed-in owners and Teacher/Admin see full passenger details.</p>
+                <div class="flex flex-wrap gap-2.5 mb-4">
+                    <input id="pnr-search-input" type="text" maxlength="10" placeholder="Enter 10-digit PNR (e.g. 2345678901)" class="w-80 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
+                    <button onclick="runPnrLookup()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl inline-flex items-center gap-2">
+                        <i data-lucide="file-search" class="w-4 h-4"></i> Check Status
+                    </button>
                 </div>
-                <div class="flex flex-wrap gap-1.5 text-[11px]">
-                    <span class="text-slate-400">Sample PNRs:</span>
-                    <button onclick="document.getElementById('pnr-search-input').value='2345678901';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded border border-slate-200">2345678901 (MYS→SBC)</button>
-                    <button onclick="document.getElementById('pnr-search-input').value='2345678902';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded border border-slate-200">2345678902 (SBC→MAS Shared Seat 12)</button>
-                    <button onclick="document.getElementById('pnr-search-input').value='2345678903';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded border border-slate-200">2345678903 (RAC 1)</button>
-                    <button onclick="document.getElementById('pnr-search-input').value='2345678905';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded border border-slate-200">2345678905 (CNF)</button>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-slate-500 font-medium">Sample PNRs:</span>
+                    <button onclick="document.getElementById('pnr-search-input').value='2345678901';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-200">2345678901 (MYS→SBC)</button>
+                    <button onclick="document.getElementById('pnr-search-input').value='2345678902';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-200">2345678902 (SBC→MAS Shared Seat 12)</button>
+                    <button onclick="document.getElementById('pnr-search-input').value='2345678903';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-200">2345678903 (RAC 1)</button>
+                    <button onclick="document.getElementById('pnr-search-input').value='2345678905';runPnrLookup()" class="font-mono bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-200">2345678905 (CNF)</button>
                 </div>
             </div>
             <div id="pnr-result-box"></div>
@@ -175,11 +229,11 @@
         <!-- ADMIN: OVERVIEW                                                 -->
         <!-- =============================================================== -->
         <section id="sec-admin-overview" class="app-section hidden space-y-5">
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-slate-900">
-                <h1 class="text-lg font-bold text-slate-900">Railway Administration Overview</h1>
-                <p class="text-xs text-slate-500">Live metrics computed directly from SQL aggregations — zero hardcoded statistics.</p>
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-slate-900">
+                <h1 class="text-xl font-bold text-slate-900">Railway Administration Overview</h1>
+                <p class="text-sm text-slate-500 mt-0.5">Live metrics computed directly from SQL aggregations — zero hardcoded statistics.</p>
             </div>
-            <div id="admin-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+            <div id="admin-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
         </section>
 
         <!-- =============================================================== -->
@@ -187,36 +241,36 @@
         <!-- =============================================================== -->
         <section id="sec-admin-manage" class="app-section hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div class="card-surface rounded-xl p-5">
-                    <h2 class="text-sm font-bold text-slate-900 mb-3">Add Station (Teacher/Admin Required)</h2>
-                    <form onsubmit="handleAddStation(event)" class="space-y-2.5 text-xs">
-                        <input id="st-code" placeholder="Code (e.g. BNC)" maxlength="10" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-mono uppercase bg-slate-50" required>
-                        <input id="st-name" placeholder="Station Name" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" required>
-                        <input id="st-zone" placeholder="Railway Zone (e.g. SWR)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" required>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input id="st-city" placeholder="City" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" required>
-                            <input id="st-state" placeholder="State" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" required>
+                <div class="card-surface rounded-2xl p-6">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">Add Station <span class="text-xs font-normal text-slate-500">(Teacher/Admin)</span></h2>
+                    <form onsubmit="handleAddStation(event)" class="space-y-3 text-sm">
+                        <input id="st-code" placeholder="Code (e.g. BNC)" maxlength="10" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-mono uppercase bg-slate-50 text-xs" required>
+                        <input id="st-name" placeholder="Station Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 text-xs" required>
+                        <input id="st-zone" placeholder="Railway Zone (e.g. SWR)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 text-xs" required>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <input id="st-city" placeholder="City" class="border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 text-xs" required>
+                            <input id="st-state" placeholder="State" class="border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 text-xs" required>
                         </div>
-                        <input id="st-platforms" type="number" min="1" value="4" placeholder="Platforms" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" required>
-                        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 rounded-lg">Insert Station</button>
+                        <input id="st-platforms" type="number" min="1" value="4" placeholder="Platforms" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 text-xs" required>
+                        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 rounded-xl">Insert Station</button>
                     </form>
                 </div>
-                <div class="lg:col-span-2 card-surface rounded-xl p-5 overflow-x-auto">
-                    <h2 class="text-sm font-bold text-slate-900 mb-3">Stations Master (Protected by Foreign Keys)</h2>
+                <div class="lg:col-span-2 card-surface rounded-2xl p-6 overflow-x-auto">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">Stations Master <span class="text-xs font-normal text-slate-500">(Foreign Key Protected)</span></h2>
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                            <tr><th class="p-2.5">Code</th><th class="p-2.5">Name</th><th class="p-2.5">City / State</th><th class="p-2.5">Platforms</th><th class="p-2.5 text-right">Action</th></tr>
+                            <tr><th class="p-3">Code</th><th class="p-3">Name</th><th class="p-3">City / State</th><th class="p-3">Platforms</th><th class="p-3 text-right">Action</th></tr>
                         </thead>
                         <tbody id="mgmt-stations-tbody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="card-surface rounded-xl p-5 overflow-x-auto">
-                <h2 class="text-sm font-bold text-slate-900 mb-3">Scheduled Train Runs &amp; Chart Preparation</h2>
+            <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                <h2 class="text-base font-bold text-slate-900 mb-3">Scheduled Train Runs &amp; Chart Preparation</h2>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                        <tr><th class="p-2.5">Run ID</th><th class="p-2.5">Train</th><th class="p-2.5">Journey Date</th><th class="p-2.5">Status</th><th class="p-2.5 text-right">Action</th></tr>
+                        <tr><th class="p-3">Run ID</th><th class="p-3">Train</th><th class="p-3">Journey Date</th><th class="p-3">Status</th><th class="p-3 text-right">Action</th></tr>
                     </thead>
                     <tbody id="mgmt-runs-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -227,21 +281,21 @@
         <!-- ADMIN: RESERVATIONS & PROMOTION AUDIT LOGS                      -->
         <!-- =============================================================== -->
         <section id="sec-admin-reservations" class="app-section hidden space-y-5">
-            <div class="card-surface rounded-xl p-5 overflow-x-auto">
-                <h2 class="text-sm font-bold text-slate-900 mb-3">Live Reservations &amp; Passenger Manifest</h2>
+            <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                <h2 class="text-base font-bold text-slate-900 mb-3">Live Reservations &amp; Passenger Manifest</h2>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                        <tr><th class="p-2.5">PNR</th><th class="p-2.5">Train</th><th class="p-2.5">Segment</th><th class="p-2.5">Passenger</th><th class="p-2.5">Status</th><th class="p-2.5">Coach/Seat</th><th class="p-2.5 text-right">Fare</th></tr>
+                        <tr><th class="p-3">PNR</th><th class="p-3">Train</th><th class="p-3">Segment</th><th class="p-3">Passenger</th><th class="p-3">Status</th><th class="p-3">Coach/Seat</th><th class="p-3 text-right">Fare</th></tr>
                     </thead>
                     <tbody id="admin-reservations-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
             </div>
 
-            <div class="card-surface rounded-xl p-5 overflow-x-auto">
-                <h2 class="text-sm font-bold text-slate-900 mb-3">Waitlist Promotion &amp; Cancellation Audit Logs</h2>
+            <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                <h2 class="text-base font-bold text-slate-900 mb-3">Waitlist Promotion &amp; Cancellation Audit Logs</h2>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                        <tr><th class="p-2">ID</th><th class="p-2">Timestamp</th><th class="p-2">Cancelled PNR</th><th class="p-2">Promoted PNR</th><th class="p-2">Transition</th><th class="p-2">Refund</th><th class="p-2">Notes</th></tr>
+                        <tr><th class="p-2.5">ID</th><th class="p-2.5">Timestamp</th><th class="p-2.5">Cancelled PNR</th><th class="p-2.5">Promoted PNR</th><th class="p-2.5">Transition</th><th class="p-2.5">Refund</th><th class="p-2.5">Notes</th></tr>
                     </thead>
                     <tbody id="admin-audit-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -252,12 +306,12 @@
         <!-- ADMIN: ANALYTICS                                                -->
         <!-- =============================================================== -->
         <section id="sec-admin-analytics" class="app-section hidden space-y-5">
-            <div class="card-surface rounded-xl p-5 overflow-x-auto">
-                <h1 class="text-base font-bold text-slate-900 mb-1">Railway Revenue &amp; Occupancy Analytics</h1>
-                <p class="text-xs text-slate-500 mb-4">Backed by <code class="font-mono text-slate-700">vw_railway_revenue_analytics</code> SQL aggregation view.</p>
+            <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                <h1 class="text-xl font-bold text-slate-900 mb-1">Railway Revenue &amp; Occupancy Analytics</h1>
+                <p class="text-sm text-slate-500 mb-5">Backed by <code class="font-mono text-slate-700">vw_railway_revenue_analytics</code> SQL aggregation view.</p>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                        <tr><th class="p-2.5">Train</th><th class="p-2.5">Date</th><th class="p-2.5">Run Status</th><th class="p-2.5">CNF / RAC / WL / CAN</th><th class="p-2.5">Gross</th><th class="p-2.5">Refunds</th><th class="p-2.5 text-right">Net Revenue</th></tr>
+                        <tr><th class="p-3">Train</th><th class="p-3">Date</th><th class="p-3">Run Status</th><th class="p-3">CNF / RAC / WL / CAN</th><th class="p-3">Gross</th><th class="p-3">Refunds</th><th class="p-3 text-right">Net Revenue</th></tr>
                     </thead>
                     <tbody id="admin-analytics-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -268,56 +322,57 @@
         <!-- DBMS SHOWCASE: INTERACTIVE SQL STUDIO (3-PANEL)                 -->
         <!-- =============================================================== -->
         <section id="sec-sql-studio" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-teal-600">
+            <div class="card-surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-teal-600">
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900">Interactive SQL Studio</h1>
-                    <p class="text-xs text-slate-500">Real SQLite engine execution with Schema Explorer, Transaction Controls, CSV Export, and Role-Based Security.</p>
+                    <h1 class="text-xl font-bold text-slate-900">Interactive SQL Studio</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Real SQLite engine execution with Schema Explorer, Transaction Controls, CSV Export, and Role-Based Security.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="sql-workspace-select" onchange="updateSqlWorkspaceBadge()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-slate-50">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="sql-workspace-select" onchange="updateSqlWorkspaceBadge()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
                         <option value="PUBLIC_READONLY">Public Read-Only</option>
                         <option value="TEACHER_DEMO">Teacher / Admin (Shared DB)</option>
                         <option value="SANDBOX">Academic Sandbox (Full DDL)</option>
                     </select>
                     <span id="sql-role-indicator"></span>
-                    <button onclick="resetActiveWorkspace()" class="text-xs border border-slate-300 hover:bg-slate-100 px-3 py-1.5 rounded-lg font-medium">Reset DB</button>
+                    <button onclick="resetActiveWorkspace()" class="text-xs border border-slate-300 hover:bg-slate-100 px-3 py-2 rounded-xl font-semibold">Reset DB</button>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- Left Panel: Schema Explorer -->
-                <div class="lg:col-span-3 card-surface rounded-xl p-3 max-h-[560px] overflow-y-auto">
-                    <div class="text-xs font-bold text-slate-900 px-2 pb-2 mb-2 border-b border-slate-100">Schema Explorer</div>
+                <div class="lg:col-span-3 card-surface rounded-2xl p-4 max-h-[580px] overflow-y-auto">
+                    <div class="text-xs font-bold text-slate-900 px-2 pb-2.5 mb-2.5 border-b border-slate-100 flex items-center gap-1.5">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-teal-600"></i> Schema Explorer
+                    </div>
                     <div id="sql-schema-explorer"></div>
                 </div>
 
-                <!-- Right Panels: SQL Editor + Results -->
                 <div class="lg:col-span-9 space-y-4">
-                    <div class="card-surface rounded-xl p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="card-surface rounded-2xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div class="flex items-center gap-1.5">
-                                <button onclick="runStudioSQL()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg">Run Query (Ctrl+Enter)</button>
-                                <button onclick="runStudioSQL('BEGIN;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-1.5 rounded-lg font-mono">BEGIN</button>
-                                <button onclick="runStudioSQL('COMMIT;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-1.5 rounded-lg font-mono">COMMIT</button>
-                                <button onclick="runStudioSQL('ROLLBACK;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-1.5 rounded-lg font-mono">ROLLBACK</button>
+                                <button onclick="runStudioSQL()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
+                                    <i data-lucide="play" class="w-3.5 h-3.5"></i> Run Query (Ctrl+Enter)
+                                </button>
+                                <button onclick="runStudioSQL('BEGIN;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">BEGIN</button>
+                                <button onclick="runStudioSQL('COMMIT;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">COMMIT</button>
+                                <button onclick="runStudioSQL('ROLLBACK;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">ROLLBACK</button>
                             </div>
                             <div class="flex items-center gap-2">
-                                <select id="sql-history-select" onchange="if(this.value!==''){document.getElementById('sql-editor').value=sqlHistory[this.value];}" class="border border-slate-200 rounded-lg px-2 py-1 text-xs max-w-[200px]"></select>
-                                <button onclick="exportSqlCsv()" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-1.5 rounded-lg font-medium">Export CSV</button>
+                                <select id="sql-history-select" onchange="if(this.value!==''){document.getElementById('sql-editor').value=sqlHistory[this.value];}" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs max-w-[200px]"></select>
+                                <button onclick="exportSqlCsv()" class="text-xs border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl font-semibold">Export CSV</button>
                             </div>
                         </div>
 
-                        <!-- Quick Sample Queries -->
-                        <div class="flex flex-wrap gap-1.5 mb-2.5 text-[11px]">
-                            <span class="text-slate-400">Quick Queries:</span>
-                            <button onclick="loadDemoQuery(`SELECT b.pnr_number, bp.passenger_name, b.boarding_station, b.destination_station, sa.leg_seq, sa.status\nFROM seat_allocations sa\nJOIN booking_passengers bp ON sa.passenger_id = bp.passenger_id\nJOIN bookings b ON bp.pnr_number = b.pnr_number\nWHERE sa.run_id = 1 AND sa.berth_id = 5\nORDER BY sa.leg_seq;`)" class="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-mono text-slate-700">Segment Reuse</button>
-                            <button onclick="loadDemoQuery(`SELECT * FROM vw_railway_revenue_analytics;`)" class="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-mono text-slate-700">Revenue View</button>
-                            <button onclick="loadDemoQuery(`SELECT * FROM promotion_audit_logs ORDER BY audit_id DESC;`)" class="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-mono text-slate-700">Audit Logs</button>
-                            <button onclick="loadDemoQuery(`EXPLAIN QUERY PLAN\nSELECT * FROM seat_allocations WHERE run_id = 1 AND berth_id = 5 AND status = 'BOOKED';`)" class="bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-mono text-slate-700">EXPLAIN PLAN</button>
+                        <div class="flex flex-wrap gap-1.5 mb-3 text-[11px]">
+                            <span class="text-slate-400 self-center">Quick Queries:</span>
+                            <button onclick="loadDemoQuery(`SELECT b.pnr_number, bp.passenger_name, b.boarding_station, b.destination_station, sa.leg_seq, sa.status\nFROM seat_allocations sa\nJOIN booking_passengers bp ON sa.passenger_id = bp.passenger_id\nJOIN bookings b ON bp.pnr_number = b.pnr_number\nWHERE sa.run_id = 1 AND sa.berth_id = 5\nORDER BY sa.leg_seq;`)" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-mono text-slate-700">Segment Reuse</button>
+                            <button onclick="loadDemoQuery(`SELECT * FROM vw_railway_revenue_analytics;`)" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-mono text-slate-700">Revenue View</button>
+                            <button onclick="loadDemoQuery(`SELECT * FROM promotion_audit_logs ORDER BY audit_id DESC;`)" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-mono text-slate-700">Audit Logs</button>
+                            <button onclick="loadDemoQuery(`EXPLAIN QUERY PLAN\nSELECT * FROM seat_allocations WHERE run_id = 1 AND berth_id = 5 AND status = 'BOOKED';`)" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-mono text-slate-700">EXPLAIN PLAN</button>
                         </div>
 
                         <textarea id="sql-editor" rows="5" onkeydown="if(event.ctrlKey && event.key==='Enter'){event.preventDefault();runStudioSQL();}"
-                            class="w-full bg-slate-950 text-emerald-300 font-mono text-xs p-3 rounded-lg border border-slate-800 focus:outline-none">SELECT b.pnr_number, bp.passenger_name, b.boarding_station, b.destination_station, sa.leg_seq, sa.status
+                            class="w-full bg-slate-950 text-emerald-300 font-mono text-xs p-3.5 rounded-xl border border-slate-800 focus:outline-none">SELECT b.pnr_number, bp.passenger_name, b.boarding_station, b.destination_station, sa.leg_seq, sa.status
 FROM seat_allocations sa
 JOIN booking_passengers bp ON sa.passenger_id = bp.passenger_id
 JOIN bookings b ON bp.pnr_number = b.pnr_number
@@ -325,8 +380,8 @@ WHERE sa.run_id = 1 AND sa.berth_id = 5
 ORDER BY sa.leg_seq;</textarea>
                     </div>
 
-                    <div class="card-surface rounded-xl p-4">
-                        <div id="sql-meta-bar" class="text-xs pb-2 mb-2 border-b border-slate-100 flex items-center gap-2 text-slate-500">Ready to execute SQL.</div>
+                    <div class="card-surface rounded-2xl p-5">
+                        <div id="sql-meta-bar" class="text-xs pb-2.5 mb-2.5 border-b border-slate-100 flex items-center gap-2 text-slate-500">Ready to execute SQL.</div>
                         <div id="sql-results-box" class="overflow-x-auto max-h-72 text-xs text-slate-500">Click "Run Query" to execute against the persistent database.</div>
                     </div>
                 </div>
@@ -337,19 +392,21 @@ ORDER BY sa.leg_seq;</textarea>
         <!-- DBMS SHOWCASE: SEGMENTS & LIVE CONCURRENCY EXPERIMENT           -->
         <!-- =============================================================== -->
         <section id="sec-concurrency" class="app-section hidden space-y-5">
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-blue-700">
-                <h1 class="text-lg font-bold text-slate-900">Signature Feature 1: Segment-Based Seat Allocation (Seat 12, Train 20608)</h1>
-                <p class="text-xs text-slate-500 mb-4">Live rows from <code class="font-mono text-slate-700">seat_allocations</code>: Rajesh Kumar holds Leg 1 (MYS→SBC) while Amit Patel shares Seat 12 on Legs 2 &amp; 3 (SBC→MAS).</p>
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-blue-700">
+                <h1 class="text-xl font-bold text-slate-900">Signature Feature 1: Segment-Based Seat Allocation (Seat 12, Train 20608)</h1>
+                <p class="text-sm text-slate-500 mt-0.5 mb-5">Live rows from <code class="font-mono text-slate-700">seat_allocations</code>: Rajesh Kumar holds Leg 1 (MYS→SBC) while Amit Patel shares Seat 12 on Legs 2 &amp; 3 (SBC→MAS).</p>
                 <div id="segment-matrix-box"></div>
             </div>
 
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-teal-600">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-teal-600">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">Signature Feature 2: Live Two-Connection Concurrency Experiment</h2>
-                        <p class="text-xs text-slate-500">Two independent database connections attempt to reserve Berth #3 for overlapping route legs simultaneously (Legs 1–2 vs Legs 2–3).</p>
+                        <h2 class="text-lg font-bold text-slate-900">Signature Feature 2: Live Two-Connection Concurrency Experiment</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Two independent database connections attempt to reserve Berth #3 for overlapping route legs simultaneously (Legs 1–2 vs Legs 2–3).</p>
                     </div>
-                    <button onclick="runLiveConcurrencyTest()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Run Concurrent Transactions</button>
+                    <button onclick="runLiveConcurrencyTest()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i> Run Concurrent Transactions
+                    </button>
                 </div>
                 <div id="concurrency-result-box" class="text-xs text-slate-500">Click "Run Concurrent Transactions" to execute a real database conflict test.</div>
             </div>
@@ -359,30 +416,30 @@ ORDER BY sa.leg_seq;</textarea>
         <!-- DBMS SHOWCASE: DATABASE MODEL (ER & RELATIONAL SCHEMA)          -->
         <!-- =============================================================== -->
         <section id="sec-db-model" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
+            <div class="card-surface rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
                     <div>
-                        <h1 class="text-lg font-bold text-slate-900">Database Architecture &amp; Academic Diagrams</h1>
-                        <p class="text-xs text-slate-500">Switch between the Chen-notation ER Diagram, Physical Relational Schema, and 3-Tier System Architecture.</p>
+                        <h1 class="text-xl font-bold text-slate-900">Database Architecture &amp; Academic Diagrams</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Switch between the Chen-notation ER Diagram, Physical Relational Schema, and 3-Tier System Architecture.</p>
                     </div>
-                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
-                        <button id="diag-btn-er" onclick="switchDiagram('er')" class="px-3 py-1.5 rounded-md font-semibold bg-[#0b1f3a] text-white">Chen ER Diagram</button>
-                        <button id="diag-btn-rel" onclick="switchDiagram('rel')" class="px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-900">Relational Schema</button>
-                        <button id="diag-btn-arch" onclick="switchDiagram('arch')" class="px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-900">Architecture</button>
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+                        <button id="diag-btn-er" onclick="switchDiagram('er')" class="px-3.5 py-2 rounded-lg font-semibold bg-[#0b1f3a] text-white">Chen ER Diagram</button>
+                        <button id="diag-btn-rel" onclick="switchDiagram('rel')" class="px-3.5 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900">Relational Schema</button>
+                        <button id="diag-btn-arch" onclick="switchDiagram('arch')" class="px-3.5 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900">Architecture</button>
                     </div>
                 </div>
 
-                <div id="diag-view-er" class="space-y-2">
+                <div id="diag-view-er" class="space-y-3">
                     <div class="flex justify-end"><a href="diagrams/ER_Diagram.svg" target="_blank" class="text-xs font-semibold text-blue-700 hover:underline">Open Full ER_Diagram.svg ↗</a></div>
-                    <div class="border border-slate-200 rounded-xl p-3 bg-white overflow-x-auto"><img src="diagrams/ER_Diagram.svg" alt="Chen ER Diagram" class="max-w-full mx-auto"></div>
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white overflow-x-auto"><img src="diagrams/ER_Diagram.svg" alt="Chen ER Diagram" class="max-w-full mx-auto"></div>
                 </div>
-                <div id="diag-view-rel" class="hidden space-y-2">
+                <div id="diag-view-rel" class="hidden space-y-3">
                     <div class="flex justify-end"><a href="diagrams/Relational_Schema.svg" target="_blank" class="text-xs font-semibold text-blue-700 hover:underline">Open Full Relational_Schema.svg ↗</a></div>
-                    <div class="border border-slate-200 rounded-xl p-3 bg-white overflow-x-auto"><img src="diagrams/Relational_Schema.svg" alt="Relational Schema Diagram" class="max-w-full mx-auto"></div>
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white overflow-x-auto"><img src="diagrams/Relational_Schema.svg" alt="Relational Schema Diagram" class="max-w-full mx-auto"></div>
                 </div>
-                <div id="diag-view-arch" class="hidden space-y-2">
+                <div id="diag-view-arch" class="hidden space-y-3">
                     <div class="flex justify-end"><a href="diagrams/Architecture.svg" target="_blank" class="text-xs font-semibold text-blue-700 hover:underline">Open Full Architecture.svg ↗</a></div>
-                    <div class="border border-slate-200 rounded-xl p-3 bg-white overflow-x-auto"><img src="diagrams/Architecture.svg" alt="System Architecture Diagram" class="max-w-full mx-auto"></div>
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white overflow-x-auto"><img src="diagrams/Architecture.svg" alt="System Architecture Diagram" class="max-w-full mx-auto"></div>
                 </div>
             </div>
         </section>
@@ -391,32 +448,32 @@ ORDER BY sa.leg_seq;</textarea>
         <!-- DBMS SHOWCASE: DBMS LAB & DEMONSTRATIONS                        -->
         <!-- =============================================================== -->
         <section id="sec-dbms-lab" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-teal-600">
-                <h1 class="text-lg font-bold text-slate-900">DBMS Lab &amp; Demonstrations</h1>
-                <p class="text-xs text-slate-500 mb-4">Click any concept query to execute it live in SQL Studio against the persistent database.</p>
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-teal-600">
+                <h1 class="text-xl font-bold text-slate-900">DBMS Lab &amp; Demonstrations</h1>
+                <p class="text-sm text-slate-500 mt-0.5 mb-5">Click any concept query to execute it live in SQL Studio against the persistent database.</p>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
-                        <h3 class="font-bold text-slate-900 mb-1">1. Relational Algebra (Division &amp; Set Operations)</h3>
-                        <p class="text-slate-600 mb-2">Find trains stopping at ALL stations in {'SBC', 'MAS'} using double-negation (<code class="font-mono">NOT EXISTS ... EXCEPT</code>).</p>
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">1. Relational Algebra (Division &amp; Set Operations)</h3>
+                        <p class="text-slate-600 mb-3 leading-relaxed">Find trains stopping at ALL stations in {'SBC', 'MAS'} using double-negation (<code class="font-mono">NOT EXISTS ... EXCEPT</code>).</p>
                         <button onclick="loadDemoQuery(`SELECT t.train_number, t.train_name\nFROM trains t\nWHERE NOT EXISTS (\n  SELECT s.station_code FROM stations s WHERE s.station_code IN ('SBC', 'MAS')\n  EXCEPT\n  SELECT trs.station_code FROM train_route_stops trs WHERE trs.train_number = t.train_number\n);`)" class="text-blue-700 font-semibold hover:underline">Run Division Query in SQL Studio →</button>
                     </div>
 
-                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
-                        <h3 class="font-bold text-slate-900 mb-1">2. Normalization (1NF → 2NF → 3NF → BCNF)</h3>
-                        <p class="text-slate-600 mb-2">Raw booking tuples are decomposed into <code class="font-mono">trains</code>, <code class="font-mono">train_route_stops</code>, <code class="font-mono">fare_rules</code>, <code class="font-mono">bookings</code>, and <code class="font-mono">seat_allocations</code> so every determinant is a candidate key.</p>
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">2. Normalization (1NF → 2NF → 3NF → BCNF)</h3>
+                        <p class="text-slate-600 mb-3 leading-relaxed">Raw booking tuples are decomposed into <code class="font-mono">trains</code>, <code class="font-mono">train_route_stops</code>, <code class="font-mono">fare_rules</code>, <code class="font-mono">bookings</code>, and <code class="font-mono">seat_allocations</code> so every determinant is a candidate key.</p>
                         <a href="docs/NORMALIZATION.md" target="_blank" class="text-blue-700 font-semibold hover:underline">Read Full Normalization Proof →</a>
                     </div>
 
-                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
-                        <h3 class="font-bold text-slate-900 mb-1">3. Query Optimization &amp; EXPLAIN PLAN</h3>
-                        <p class="text-slate-600 mb-2">Inspect B-Tree index utilization on <code class="font-mono">uq_active_seat_leg</code> during segment availability checks.</p>
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">3. Query Optimization &amp; EXPLAIN PLAN</h3>
+                        <p class="text-slate-600 mb-3 leading-relaxed">Inspect B-Tree index utilization on <code class="font-mono">uq_active_seat_leg</code> during segment availability checks.</p>
                         <button onclick="loadDemoQuery(`EXPLAIN QUERY PLAN\nSELECT * FROM seat_allocations\nWHERE run_id = 1 AND berth_id = 5 AND status = 'BOOKED';`)" class="text-blue-700 font-semibold hover:underline">Run EXPLAIN QUERY PLAN →</button>
                     </div>
 
-                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
-                        <h3 class="font-bold text-slate-900 mb-1">4. Database Trigger Cascade (Cancel → RAC → WL)</h3>
-                        <p class="text-slate-600 mb-2">Cancel PNR 2345678905 via raw SQL (requires Teacher/Admin role) and inspect <code class="font-mono">promotion_audit_logs</code>.</p>
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/60">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">4. Database Trigger Cascade (Cancel → RAC → WL)</h3>
+                        <p class="text-slate-600 mb-3 leading-relaxed">Cancel PNR 2345678905 via raw SQL (requires Teacher/Admin role) and inspect <code class="font-mono">promotion_audit_logs</code>.</p>
                         <button onclick="loadDemoQuery(`SELECT * FROM vw_pnr_complete_status WHERE pnr_number IN ('2345678905', '2345678903', '2345678904');`)" class="text-blue-700 font-semibold hover:underline">Inspect Queue Before/After →</button>
                     </div>
                 </div>
@@ -427,25 +484,25 @@ ORDER BY sa.leg_seq;</textarea>
         <!-- DBMS SHOWCASE: PROJECT DOCS & PROFESSOR DEMO                    -->
         <!-- =============================================================== -->
         <section id="sec-docs" class="app-section hidden space-y-4">
-            <div class="card-surface rounded-xl p-5 border-l-4 border-l-blue-700">
-                <h1 class="text-lg font-bold text-slate-900 mb-1">Guided Professor Demonstration &amp; Project Documents</h1>
-                <p class="text-xs text-slate-500 mb-4">Everything organized for university DBMS evaluation, live SQL viva, and portfolio presentation.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    <a href="PROJECT_REPORT.html" target="_blank" class="p-4 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
-                        <div class="font-bold text-slate-900">Academic Project Report</div>
-                        <div class="text-slate-500 mt-1">Print-ready 10-chapter report (Ctrl+P to PDF)</div>
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-blue-700">
+                <h1 class="text-xl font-bold text-slate-900 mb-1">Guided Professor Demonstration &amp; Project Documents</h1>
+                <p class="text-sm text-slate-500 mb-5">Everything organized for university DBMS evaluation, live SQL viva, and portfolio presentation.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <a href="PROJECT_REPORT.html" target="_blank" class="p-5 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
+                        <div class="font-bold text-sm text-slate-900">Academic Project Report</div>
+                        <div class="text-slate-500 mt-1.5">Print-ready 10-chapter report (Ctrl+P to PDF)</div>
                     </a>
-                    <a href="presentation/RailCore_DBMS.pptx" target="_blank" class="p-4 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
-                        <div class="font-bold text-slate-900">Editable PowerPoint (.pptx)</div>
-                        <div class="text-slate-500 mt-1">10-slide light-theme deck with speaker notes</div>
+                    <a href="presentation/RailCore_DBMS.pptx" target="_blank" class="p-5 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
+                        <div class="font-bold text-sm text-slate-900">Editable PowerPoint (.pptx)</div>
+                        <div class="text-slate-500 mt-1.5">10-slide light-theme deck with speaker notes</div>
                     </a>
-                    <a href="docs/VIVA_GUIDE.md" target="_blank" class="p-4 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
-                        <div class="font-bold text-slate-900">42 Viva Q&amp;A Guide</div>
-                        <div class="text-slate-500 mt-1">Short, examiner-ready answers</div>
+                    <a href="docs/VIVA_GUIDE.md" target="_blank" class="p-5 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
+                        <div class="font-bold text-sm text-slate-900">42 Viva Q&amp;A Guide</div>
+                        <div class="text-slate-500 mt-1.5">Short, examiner-ready answers</div>
                     </a>
-                    <a href="docs/RESUME_BULLETS.md" target="_blank" class="p-4 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
-                        <div class="font-bold text-slate-900">Resume &amp; Interview Pack</div>
-                        <div class="text-slate-500 mt-1">ATS bullets, 30s pitch, and trade-offs</div>
+                    <a href="docs/RESUME_BULLETS.md" target="_blank" class="p-5 border border-slate-200 bg-slate-50/60 rounded-xl hover:border-blue-500 hover:bg-white transition block">
+                        <div class="font-bold text-sm text-slate-900">Resume &amp; Interview Pack</div>
+                        <div class="text-slate-500 mt-1.5">ATS bullets, 30s pitch, and trade-offs</div>
                     </a>
                 </div>
             </div>
@@ -469,22 +526,22 @@ ORDER BY sa.leg_seq;</textarea>
             </div>
 
             <form id="auth-form-login" onsubmit="handleLogin(event)" class="space-y-3 text-xs">
-                <input id="login-email" type="email" placeholder="Email address" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" required>
-                <input id="login-password" type="password" placeholder="Password" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" required>
-                <button type="submit" class="w-full bg-[#0b1f3a] hover:bg-blue-800 text-white font-semibold py-2 rounded-lg">Sign In</button>
+                <input id="login-email" type="email" placeholder="Email address" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-slate-50" required>
+                <input id="login-password" type="password" placeholder="Password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-slate-50" required>
+                <button type="submit" class="w-full bg-[#0b1f3a] hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl">Sign In</button>
 
-                <button type="button" onclick="handleOAuthDemo()" class="w-full border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold py-2 rounded-lg flex items-center justify-center gap-2">
+                <button type="button" onclick="handleOAuthDemo()" class="w-full border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2">
                     <span>Continue with Google (OAuth 2.0 Demo)</span>
                 </button>
 
                 <div class="pt-3 border-t border-slate-100">
                     <div class="text-[11px] font-semibold text-slate-500 mb-2">Quick Academic Demo Accounts:</div>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="quickLogin('passenger@railcore.in','RailCore@123')" class="border border-slate-200 hover:bg-slate-50 rounded-lg p-2 text-left">
+                        <button type="button" onclick="quickLogin('passenger@railcore.in','RailCore@123')" class="border border-slate-200 hover:bg-slate-50 rounded-xl p-2.5 text-left">
                             <div class="font-bold text-slate-800">Passenger</div>
                             <div class="text-[10px] text-slate-500 truncate">passenger@railcore.in</div>
                         </button>
-                        <button type="button" onclick="quickLogin('teacher@railcore.in','AdminDBMS@2026')" class="border border-teal-200 bg-teal-50/50 hover:bg-teal-50 rounded-lg p-2 text-left">
+                        <button type="button" onclick="quickLogin('teacher@railcore.in','AdminDBMS@2026')" class="border border-teal-200 bg-teal-50/50 hover:bg-teal-50 rounded-xl p-2.5 text-left">
                             <div class="font-bold text-teal-800">Teacher / Admin</div>
                             <div class="text-[10px] text-teal-600 truncate">teacher@railcore.in</div>
                         </button>
@@ -493,19 +550,19 @@ ORDER BY sa.leg_seq;</textarea>
             </form>
 
             <form id="auth-form-register" onsubmit="handleRegister(event)" class="hidden space-y-2.5 text-xs">
-                <input id="reg-name" type="text" placeholder="Full Name" class="w-full border border-slate-300 rounded-lg px-3 py-2" required>
-                <input id="reg-email" type="email" placeholder="Email Address" class="w-full border border-slate-300 rounded-lg px-3 py-2" required>
-                <input id="reg-password" type="password" placeholder="Password (min 6 chars)" class="w-full border border-slate-300 rounded-lg px-3 py-2" required>
+                <input id="reg-name" type="text" placeholder="Full Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" required>
+                <input id="reg-email" type="email" placeholder="Email Address" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" required>
+                <input id="reg-password" type="password" placeholder="Password (min 6 chars)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2" required>
                 <div class="grid grid-cols-2 gap-2">
-                    <input id="reg-phone" type="text" placeholder="Phone" class="border border-slate-300 rounded-lg px-3 py-2" required>
-                    <input id="reg-dob" type="date" value="1998-01-01" class="border border-slate-300 rounded-lg px-3 py-2" required>
+                    <input id="reg-phone" type="text" placeholder="Phone" class="border border-slate-300 rounded-xl px-3.5 py-2" required>
+                    <input id="reg-dob" type="date" value="1998-01-01" class="border border-slate-300 rounded-xl px-3.5 py-2" required>
                 </div>
-                <select id="reg-gender" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <select id="reg-gender" class="w-full border border-slate-300 rounded-xl px-3.5 py-2">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                 </select>
-                <button type="submit" class="w-full bg-[#0b1f3a] hover:bg-blue-800 text-white font-semibold py-2 rounded-lg">Create Passenger Account</button>
+                <button type="submit" class="w-full bg-[#0b1f3a] hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl">Create Passenger Account</button>
             </form>
         </div>
     </div>
@@ -519,7 +576,7 @@ ORDER BY sa.leg_seq;</textarea>
                 <h2 class="text-base font-bold text-slate-900">Complete Reservation</h2>
                 <button onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
             </div>
-            <div id="book-summary" class="p-3 bg-slate-50 border border-slate-200 rounded-lg mb-4 text-xs"></div>
+            <div id="book-summary" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl mb-4 text-xs"></div>
 
             <form onsubmit="submitBooking(event)" class="space-y-4">
                 <div class="flex items-center justify-between">
@@ -531,7 +588,7 @@ ORDER BY sa.leg_seq;</textarea>
                 <div class="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quota</label>
-                        <select id="book-quota" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        <select id="book-quota" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                             <option value="GN">General (GN)</option>
                             <option value="TQ">Tatkal (TQ)</option>
                             <option value="SS">Senior Citizen (SS)</option>
@@ -540,7 +597,7 @@ ORDER BY sa.leg_seq;</textarea>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Simulated Payment Method</label>
-                        <select id="book-payment" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        <select id="book-payment" class="w-full border border-slate-300 rounded-xl px-3 py-2">
                             <option value="UPI">UPI (Simulated)</option>
                             <option value="Credit_Card">Card (Simulated)</option>
                             <option value="NetBanking">NetBanking (Simulated)</option>
@@ -549,12 +606,12 @@ ORDER BY sa.leg_seq;</textarea>
                     </div>
                 </div>
                 <p class="text-[11px] text-slate-400">Academic simulation only — never enter real payment credentials.</p>
-                <button id="btn-confirm-booking" type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold py-2.5 rounded-lg transition">Confirm Simulated Payment &amp; Book</button>
+                <button id="btn-confirm-booking" type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-3 rounded-xl transition">Confirm Simulated Payment &amp; Book</button>
             </form>
         </div>
     </div>
 
-    <footer class="navy-bar text-slate-400 text-[11px] py-3.5 mt-auto border-t border-slate-800">
+    <footer class="navy-header text-slate-400 text-xs py-4 mt-auto border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
             <span>RailCore — Railway Database Management System (Academic Prototype, not an official IRCTC product)</span>
             <span class="font-mono text-slate-300">Branch: railcore-3.0</span>
@@ -563,5 +620,8 @@ ORDER BY sa.leg_seq;</textarea>
 
     <script src="js/railcore-db.js"></script>
     <script src="js/railcore-app.js"></script>
+    <script>
+        if (window.lucide) lucide.createIcons();
+    </script>
 </body>
 </html>

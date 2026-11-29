@@ -310,6 +310,6 @@ if __name__ == "__main__":
     with open(arch_svg, "w", encoding="utf-8") as f:
         f.write(generate_architecture_svg())
 
-    render_png_with_chrome(er_svg, os.path.join(DIAG_DIR, "ER_Diagram.png"), 1420, 960)
-    render_png_with_chrome(rel_svg, os.path.join(DIAG_DIR, "Relational_Schema.png"), 1500, 1020)
+    render_png_with_chrome(er_svg, os.path.join(DIAG_DIR, "ER_Diagram.png"), 1600, 1060)
+    render_png_with_chrome(rel_svg, os.path.join(DIAG_DIR, "Relational_Schema.png"), 1540, 1040)
     print("Generated ER_Diagram.svg/png, Relational_Schema.svg/png, and Architecture.svg")

@@ -1,240 +1,240 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="980" viewBox="0 0 1480 980" style="background:#ffffff;font-family:Inter,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="990" viewBox="0 0 1520 990" style="background:#ffffff;font-family:Inter,Arial,sans-serif;">
 <defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/></marker>
-<style>.grp{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:5,4}.glbl{font-size:12px;font-weight:700;fill:#475569;text-transform:uppercase}.tbl{fill:#ffffff;stroke:#0f172a;stroke-width:1.6}.thdr{fill:#0f172a}.tname{font-size:12px;font-weight:700;fill:#ffffff;font-family:JetBrains Mono,monospace}.col{font-size:10.5px;fill:#1e293b;font-family:JetBrains Mono,monospace}.pk{font-weight:700;text-decoration:underline;fill:#0f172a}.fk{fill:#1d4ed8;font-weight:600}.arr{stroke:#1e3a8a;stroke-width:1.5;fill:none;marker-end:url(#arrow)}</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+<style>.grp{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:5,4}.glbl{font-size:12px;font-weight:700;fill:#475569;text-transform:uppercase}.tbl{fill:#ffffff;stroke:#0f172a;stroke-width:1.6}.thdr{fill:#0b1f3a}.tname{font-size:12px;font-weight:700;fill:#ffffff;font-family:JetBrains Mono,monospace}.col{font-size:10.5px;fill:#1e293b;font-family:JetBrains Mono,monospace}.pk{font-weight:700;text-decoration:underline;fill:#0f172a}.fk{fill:#1d4ed8;font-weight:600}.arr{stroke:#1d4ed8;stroke-width:1.4;fill:none;opacity:0.8;marker-end:url(#arrow)}</style>
 </defs>
-<text x="740" y="30" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore 3.0 — Physical Relational Schema Diagram (13 Tables)</text>
-<text x="740" y="50" style="font-size:12px;fill:#64748b;text-anchor:middle;">Underlined = Primary Key (PK) | Blue [FK] = Foreign Key | Directed Arrows: FK → Referenced PK</text>
-<rect class="grp" x="30" y="70" width="440" height="420" rx="8"/>
-<text class="glbl" x="42" y="90">1. Railway Infrastructure</text>
-<rect class="grp" x="510" y="70" width="450" height="420" rx="8"/>
-<text class="glbl" x="522" y="90">2. Scheduling & Inventory</text>
-<rect class="grp" x="30" y="520" width="930" height="430" rx="8"/>
-<text class="glbl" x="42" y="540">3. Reservations, Passengers & Segment Locks</text>
-<rect class="grp" x="1000" y="70" width="450" height="880" rx="8"/>
-<text class="glbl" x="1012" y="90">4. Users, Fare Rules, Payments & Audit</text>
-<rect class="tbl" x="50" y="105" width="190" height="136" rx="4"/>
-<rect class="thdr" x="50" y="105" width="190" height="26" rx="4"/>
-<text class="tname" x="60" y="122">stations</text>
-<text class="col pk" x="60" y="146">station_code</text>
+<text x="760" y="30" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore 3.0 — Physical Relational Schema Diagram (13 Tables)</text>
+<text x="760" y="50" style="font-size:12px;fill:#64748b;text-anchor:middle;">Underlined = Primary Key (PK) | Blue = Foreign Key (FK) | Directed Arrows: FK → Referenced PK</text>
+<rect class="grp" x="25" y="70" width="455" height="420" rx="8"/>
+<text class="glbl" x="37" y="90">1. Railway Infrastructure</text>
+<rect class="grp" x="510" y="70" width="470" height="420" rx="8"/>
+<text class="glbl" x="522" y="90">2. Scheduling &amp; Inventory</text>
+<rect class="grp" x="25" y="520" width="955" height="445" rx="8"/>
+<text class="glbl" x="37" y="540">3. Reservations, Passengers &amp; Segment Locks</text>
+<rect class="grp" x="1010" y="70" width="485" height="895" rx="8"/>
+<text class="glbl" x="1022" y="90">4. Users, Fare Rules, Payments &amp; Audit</text>
+<rect class="tbl" x="45" y="105" width="195" height="136" rx="4"/>
+<rect class="thdr" x="45" y="105" width="195" height="26" rx="4"/>
+<text class="tname" x="55" y="122">stations</text>
+<text class="col pk" x="55" y="146">station_code</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="146">PK VARCHAR</text>
-<text class="col" x="60" y="163">station_name</text>
+<text class="col" x="55" y="163">station_name</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="163">NOT NULL</text>
-<text class="col" x="60" y="180">railway_zone</text>
+<text class="col" x="55" y="180">railway_zone</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="180">VARCHAR</text>
-<text class="col" x="60" y="197">city / state</text>
+<text class="col" x="55" y="197">city / state</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="197">VARCHAR</text>
-<text class="col" x="60" y="214">num_platforms</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="214">CHECK>0</text>
-<text class="col" x="60" y="231">lat / lng</text>
+<text class="col" x="55" y="214">num_platforms</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="214">CHECK&gt;0</text>
+<text class="col" x="55" y="231">lat / lng</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="230" y="231">REAL</text>
-<rect class="tbl" x="260" y="105" width="195" height="136" rx="4"/>
-<rect class="thdr" x="260" y="105" width="195" height="26" rx="4"/>
-<text class="tname" x="270" y="122">trains</text>
-<text class="col pk" x="270" y="146">train_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="146">PK INT</text>
-<text class="col" x="270" y="163">train_name</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="163">NOT NULL</text>
-<text class="col" x="270" y="180">train_type</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="180">CHECK</text>
-<text class="col" x="270" y="197">running_days_bitmask</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="197">CHAR(7)</text>
-<text class="col" x="270" y="214">is_dynamic_fare</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="214">BOOL</text>
-<text class="col" x="270" y="231">base_speed_kmph</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="445" y="231">CHECK>0</text>
-<rect class="tbl" x="110" y="285" width="290" height="136" rx="4"/>
-<rect class="thdr" x="110" y="285" width="290" height="26" rx="4"/>
-<text class="tname" x="120" y="302">train_route_stops</text>
-<text class="col pk" x="120" y="326">route_stop_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="326">PK INT</text>
-<text class="col fk" x="120" y="343">train_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="343">FK,UQ1</text>
-<text class="col fk" x="120" y="360">station_code</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="360">FK,UQ2</text>
-<text class="col" x="120" y="377">stop_sequence_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="377">UQ1</text>
-<text class="col" x="120" y="394">arrival / departure</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="394">TIME</text>
-<text class="col" x="120" y="411">distance_from_origin_km</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="390" y="411">REAL</text>
-<rect class="tbl" x="530" y="105" width="205" height="136" rx="4"/>
-<rect class="thdr" x="530" y="105" width="205" height="26" rx="4"/>
+<rect class="tbl" x="265" y="105" width="195" height="136" rx="4"/>
+<rect class="thdr" x="265" y="105" width="195" height="26" rx="4"/>
+<text class="tname" x="275" y="122">trains</text>
+<text class="col pk" x="275" y="146">train_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="146">PK INT</text>
+<text class="col" x="275" y="163">train_name</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="163">NOT NULL</text>
+<text class="col" x="275" y="180">train_type</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="180">CHECK</text>
+<text class="col" x="275" y="197">running_days_bitmask</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="197">CHAR(7)</text>
+<text class="col" x="275" y="214">is_dynamic_fare</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="214">BOOL</text>
+<text class="col" x="275" y="231">base_speed_kmph</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="450" y="231">CHECK&gt;0</text>
+<rect class="tbl" x="105" y="290" width="300" height="136" rx="4"/>
+<rect class="thdr" x="105" y="290" width="300" height="26" rx="4"/>
+<text class="tname" x="115" y="307">train_route_stops</text>
+<text class="col pk" x="115" y="331">route_stop_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="331">PK INT</text>
+<text class="col fk" x="115" y="348">train_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="348">FK,UQ1</text>
+<text class="col fk" x="115" y="365">station_code</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="365">FK,UQ2</text>
+<text class="col" x="115" y="382">stop_sequence_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="382">UQ1</text>
+<text class="col" x="115" y="399">arrival / departure</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="399">TIME</text>
+<text class="col" x="115" y="416">distance_from_origin_km</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="395" y="416">REAL</text>
+<rect class="tbl" x="530" y="105" width="210" height="136" rx="4"/>
+<rect class="thdr" x="530" y="105" width="210" height="26" rx="4"/>
 <text class="tname" x="540" y="122">train_runs</text>
 <text class="col pk" x="540" y="146">run_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="146">PK INT</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="146">PK INT</text>
 <text class="col fk" x="540" y="163">train_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="163">FK,UQ1</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="163">FK,UQ1</text>
 <text class="col" x="540" y="180">journey_date</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="180">UQ1</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="180">UQ1</text>
 <text class="col" x="540" y="197">run_status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="197">CHECK</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="197">CHECK</text>
 <text class="col" x="540" y="214">rac_limit_per_class</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="214">INT</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="214">INT</text>
 <text class="col" x="540" y="231">wl_limit_per_class</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="725" y="231">INT</text>
-<rect class="tbl" x="755" y="105" width="190" height="136" rx="4"/>
-<rect class="thdr" x="755" y="105" width="190" height="26" rx="4"/>
-<text class="tname" x="765" y="122">coaches</text>
-<text class="col pk" x="765" y="146">coach_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="146">PK INT</text>
-<text class="col fk" x="765" y="163">train_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="163">FK,UQ</text>
-<text class="col" x="765" y="180">coach_position</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="180">UQ</text>
-<text class="col" x="765" y="197">coach_designator</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="197">UQ</text>
-<text class="col" x="765" y="214">class_code</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="214">CHECK</text>
-<text class="col" x="765" y="231">total_berths</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="935" y="231">INT</text>
-<rect class="tbl" x="630" y="290" width="230" height="136" rx="4"/>
-<rect class="thdr" x="630" y="290" width="230" height="26" rx="4"/>
-<text class="tname" x="640" y="307">berths</text>
-<text class="col pk" x="640" y="331">berth_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="331">PK INT</text>
-<text class="col fk" x="640" y="348">coach_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="348">FK,UQ1</text>
-<text class="col" x="640" y="365">berth_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="365">UQ1</text>
-<text class="col" x="640" y="382">berth_type</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="382">CHECK</text>
-<text class="col" x="640" y="399">is_senior_quota</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="399">BOOL</text>
-<text class="col" x="640" y="416">is_ladies_quota</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="850" y="416">BOOL</text>
-<rect class="tbl" x="50" y="560" width="260" height="204" rx="4"/>
-<rect class="thdr" x="50" y="560" width="260" height="26" rx="4"/>
-<text class="tname" x="60" y="577">bookings</text>
-<text class="col pk" x="60" y="601">pnr_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="730" y="231">INT</text>
+<rect class="tbl" x="765" y="105" width="195" height="136" rx="4"/>
+<rect class="thdr" x="765" y="105" width="195" height="26" rx="4"/>
+<text class="tname" x="775" y="122">coaches</text>
+<text class="col pk" x="775" y="146">coach_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="146">PK INT</text>
+<text class="col fk" x="775" y="163">train_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="163">FK,UQ</text>
+<text class="col" x="775" y="180">coach_position</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="180">UQ</text>
+<text class="col" x="775" y="197">coach_designator</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="197">UQ</text>
+<text class="col" x="775" y="214">class_code</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="214">CHECK</text>
+<text class="col" x="775" y="231">total_berths</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="950" y="231">INT</text>
+<rect class="tbl" x="635" y="290" width="240" height="136" rx="4"/>
+<rect class="thdr" x="635" y="290" width="240" height="26" rx="4"/>
+<text class="tname" x="645" y="307">berths</text>
+<text class="col pk" x="645" y="331">berth_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="331">PK INT</text>
+<text class="col fk" x="645" y="348">coach_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="348">FK,UQ1</text>
+<text class="col" x="645" y="365">berth_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="365">UQ1</text>
+<text class="col" x="645" y="382">berth_type</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="382">CHECK</text>
+<text class="col" x="645" y="399">is_senior_quota</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="399">BOOL</text>
+<text class="col" x="645" y="416">is_ladies_quota</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="865" y="416">BOOL</text>
+<rect class="tbl" x="45" y="560" width="265" height="204" rx="4"/>
+<rect class="thdr" x="45" y="560" width="265" height="26" rx="4"/>
+<text class="tname" x="55" y="577">bookings</text>
+<text class="col pk" x="55" y="601">pnr_number</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="601">PK CHAR(10)</text>
-<text class="col fk" x="60" y="618">user_id</text>
+<text class="col fk" x="55" y="618">user_id</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="618">FK</text>
-<text class="col fk" x="60" y="635">run_id</text>
+<text class="col fk" x="55" y="635">run_id</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="635">FK</text>
-<text class="col fk" x="60" y="652">boarding_station</text>
+<text class="col fk" x="55" y="652">boarding_station</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="652">FK</text>
-<text class="col fk" x="60" y="669">destination_station</text>
+<text class="col fk" x="55" y="669">destination_station</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="669">FK</text>
-<text class="col" x="60" y="686">from_stop_seq / to_stop_seq</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="686">CHECK<</text>
-<text class="col" x="60" y="703">class_code / quota_type</text>
+<text class="col" x="55" y="686">from_stop_seq / to_stop_seq</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="686">CHECK&lt;</text>
+<text class="col" x="55" y="703">class_code / quota_type</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="703">CHECK</text>
-<text class="col" x="60" y="720">overall_status</text>
+<text class="col" x="55" y="720">overall_status</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="720">CHECK</text>
-<text class="col" x="60" y="737">total_fare_paise</text>
+<text class="col" x="55" y="737">total_fare_paise</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="737">INT</text>
-<text class="col" x="60" y="754">idempotency_key</text>
+<text class="col" x="55" y="754">idempotency_key</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="300" y="754">UNIQUE</text>
-<rect class="tbl" x="355" y="560" width="275" height="187" rx="4"/>
-<rect class="thdr" x="355" y="560" width="275" height="26" rx="4"/>
-<text class="tname" x="365" y="577">booking_passengers</text>
-<text class="col pk" x="365" y="601">passenger_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="601">PK INT</text>
-<text class="col fk" x="365" y="618">pnr_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="618">FK CASCADE</text>
-<text class="col" x="365" y="635">passenger_name</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="635">NOT NULL</text>
-<text class="col" x="365" y="652">age / gender</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="652">CHECK</text>
-<text class="col" x="365" y="669">booking_status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="669">CNF|RAC|WL</text>
-<text class="col" x="365" y="686">current_status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="686">CNF|RAC|WL|CAN</text>
-<text class="col fk" x="365" y="703">allocated_berth_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="703">FK NULL</text>
-<text class="col" x="365" y="720">rac_or_wl_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="720">INT</text>
-<text class="col" x="365" y="737">fare_paise</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="620" y="737">INT</text>
-<rect class="tbl" x="675" y="560" width="265" height="136" rx="4"/>
-<rect class="thdr" x="675" y="560" width="265" height="26" rx="4"/>
+<rect class="tbl" x="350" y="560" width="285" height="187" rx="4"/>
+<rect class="thdr" x="350" y="560" width="285" height="26" rx="4"/>
+<text class="tname" x="360" y="577">booking_passengers</text>
+<text class="col pk" x="360" y="601">passenger_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="601">PK INT</text>
+<text class="col fk" x="360" y="618">pnr_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="618">FK CASCADE</text>
+<text class="col" x="360" y="635">passenger_name</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="635">NOT NULL</text>
+<text class="col" x="360" y="652">age / gender</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="652">CHECK</text>
+<text class="col" x="360" y="669">booking_status</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="669">CNF|RAC|WL</text>
+<text class="col" x="360" y="686">current_status</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="686">CNF|RAC|WL|CAN</text>
+<text class="col fk" x="360" y="703">allocated_berth_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="703">FK NULL</text>
+<text class="col" x="360" y="720">rac_or_wl_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="720">INT</text>
+<text class="col" x="360" y="737">fare_paise</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="625" y="737">INT</text>
+<rect class="tbl" x="675" y="560" width="280" height="136" rx="4"/>
+<rect class="thdr" x="675" y="560" width="280" height="26" rx="4"/>
 <text class="tname" x="685" y="577">seat_allocations</text>
 <text class="col pk" x="685" y="601">allocation_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="601">PK INT</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="601">PK INT</text>
 <text class="col fk" x="685" y="618">run_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="618">FK,UQ*</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="618">FK,UQ*</text>
 <text class="col fk" x="685" y="635">berth_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="635">FK,UQ*</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="635">FK,UQ*</text>
 <text class="col" x="685" y="652">leg_seq</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="652">UQ*</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="652">UQ*</text>
 <text class="col fk" x="685" y="669">passenger_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="669">FK CASCADE</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="669">FK CASCADE</text>
 <text class="col" x="685" y="686">status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="930" y="686">BOOKED|RELEASED</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="686">BOOKED|RELEASED</text>
 <text style="font-size:10.5px;fill:#0f766e;font-weight:700;" x="675" y="725">* Partial Unique Index: uq_active_seat_leg(run_id, berth_id, leg_seq) WHERE status='BOOKED'</text>
-<rect class="tbl" x="1025" y="105" width="400" height="136" rx="4"/>
-<rect class="thdr" x="1025" y="105" width="400" height="26" rx="4"/>
-<text class="tname" x="1035" y="122">users</text>
-<text class="col pk" x="1035" y="146">user_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="146">PK INT</text>
-<text class="col" x="1035" y="163">full_name / email</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="163">UNIQUE</text>
-<text class="col" x="1035" y="180">password_hash</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="180">PBKDF2</text>
-<text class="col" x="1035" y="197">role</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="197">PASSENGER|TEACHER_ADMIN</text>
-<text class="col" x="1035" y="214">auth_provider</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="214">LOCAL|GOOGLE_OAUTH</text>
-<text class="col" x="1035" y="231">phone / dob / gender</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="231">UNIQUE</text>
-<rect class="tbl" x="1025" y="275" width="400" height="119" rx="4"/>
-<rect class="thdr" x="1025" y="275" width="400" height="26" rx="4"/>
-<text class="tname" x="1035" y="292">fare_rules</text>
-<text class="col pk" x="1035" y="316">rule_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="316">PK INT</text>
-<text class="col" x="1035" y="333">train_type / class_code</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="333">UNIQUE</text>
-<text class="col" x="1035" y="350">base_rate_paise_per_km</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="350">INT</text>
-<text class="col" x="1035" y="367">reservation / superfast_paise</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="367">INT</text>
-<text class="col" x="1035" y="384">tatkal_surcharge_pct / gst_pct</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="384">INT</text>
-<rect class="tbl" x="1025" y="440" width="400" height="136" rx="4"/>
-<rect class="thdr" x="1025" y="440" width="400" height="26" rx="4"/>
-<text class="tname" x="1035" y="457">payments</text>
-<text class="col pk" x="1035" y="481">payment_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="481">PK INT</text>
-<text class="col fk" x="1035" y="498">pnr_number</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="498">FK CASCADE</text>
-<text class="col" x="1035" y="515">gateway_ref</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="515">UNIQUE</text>
-<text class="col" x="1035" y="532">payment_method</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="532">CHECK</text>
-<text class="col" x="1035" y="549">amount_paise / refund_paise</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="549">INT</text>
-<text class="col" x="1035" y="566">payment_status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="566">CHECK</text>
-<rect class="tbl" x="1025" y="620" width="400" height="170" rx="4"/>
-<rect class="thdr" x="1025" y="620" width="400" height="26" rx="4"/>
-<text class="tname" x="1035" y="637">promotion_audit_logs</text>
-<text class="col pk" x="1035" y="661">audit_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="661">PK INT</text>
-<text class="col" x="1035" y="678">event_timestamp</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="678">DEFAULT NOW</text>
-<text class="col fk" x="1035" y="695">run_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="695">FK</text>
-<text class="col" x="1035" y="712">cancelled_pnr / cancelled_passenger_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="712">NOT NULL</text>
-<text class="col" x="1035" y="729">freed_berth_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="729">INT</text>
-<text class="col" x="1035" y="746">promoted_pnr / promoted_passenger_id</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="746">NULLABLE</text>
-<text class="col" x="1035" y="763">previous_status -> new_status</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="763">VARCHAR</text>
-<text class="col" x="1035" y="780">refund_paise / notes</text>
-<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1415" y="780">INT/TEXT</text>
-<path class="arr" d="M 230 326 L 260 140"/>
-<path class="arr" d="M 110 343 L 100 235"/>
-<path class="arr" d="M 530 140 L 455 140"/>
-<path class="arr" d="M 755 140 L 455 125"/>
-<path class="arr" d="M 745 330 L 820 235"/>
-<path class="arr" d="M 355 600 L 310 600"/>
-<path class="arr" d="M 675 650 L 630 600"/>
-<path class="arr" d="M 800 560 L 750 420"/>
-<path class="arr" d="M 675 580 L 630 235"/>
-<path class="arr" d="M 180 560 L 560 235"/>
-<path class="arr" d="M 1025 480 L 310 580"/>
-<path class="arr" d="M 1025 675 L 735 140"/>
+<rect class="tbl" x="1035" y="105" width="435" height="136" rx="4"/>
+<rect class="thdr" x="1035" y="105" width="435" height="26" rx="4"/>
+<text class="tname" x="1045" y="122">users</text>
+<text class="col pk" x="1045" y="146">user_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="146">PK INT</text>
+<text class="col" x="1045" y="163">full_name / email</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="163">UNIQUE</text>
+<text class="col" x="1045" y="180">password_hash</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="180">PBKDF2</text>
+<text class="col" x="1045" y="197">role</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="197">PASSENGER|TEACHER_ADMIN</text>
+<text class="col" x="1045" y="214">auth_provider</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="214">LOCAL|GOOGLE_OAUTH</text>
+<text class="col" x="1045" y="231">phone / dob / gender</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="231">UNIQUE</text>
+<rect class="tbl" x="1035" y="275" width="435" height="119" rx="4"/>
+<rect class="thdr" x="1035" y="275" width="435" height="26" rx="4"/>
+<text class="tname" x="1045" y="292">fare_rules</text>
+<text class="col pk" x="1045" y="316">rule_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="316">PK INT</text>
+<text class="col" x="1045" y="333">train_type / class_code</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="333">UNIQUE</text>
+<text class="col" x="1045" y="350">base_rate_paise_per_km</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="350">INT</text>
+<text class="col" x="1045" y="367">reservation / superfast_paise</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="367">INT</text>
+<text class="col" x="1045" y="384">tatkal_surcharge_pct / gst_pct</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="384">INT</text>
+<rect class="tbl" x="1035" y="440" width="435" height="136" rx="4"/>
+<rect class="thdr" x="1035" y="440" width="435" height="26" rx="4"/>
+<text class="tname" x="1045" y="457">payments</text>
+<text class="col pk" x="1045" y="481">payment_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="481">PK INT</text>
+<text class="col fk" x="1045" y="498">pnr_number</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="498">FK CASCADE</text>
+<text class="col" x="1045" y="515">gateway_ref</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="515">UNIQUE</text>
+<text class="col" x="1045" y="532">payment_method</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="532">CHECK</text>
+<text class="col" x="1045" y="549">amount_paise / refund_paise</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="549">INT</text>
+<text class="col" x="1045" y="566">payment_status</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="566">CHECK</text>
+<rect class="tbl" x="1035" y="620" width="435" height="170" rx="4"/>
+<rect class="thdr" x="1035" y="620" width="435" height="26" rx="4"/>
+<text class="tname" x="1045" y="637">promotion_audit_logs</text>
+<text class="col pk" x="1045" y="661">audit_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="661">PK INT</text>
+<text class="col" x="1045" y="678">event_timestamp</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="678">DEFAULT NOW</text>
+<text class="col fk" x="1045" y="695">run_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="695">FK</text>
+<text class="col" x="1045" y="712">cancelled_pnr / cancelled_passenger_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="712">NOT NULL</text>
+<text class="col" x="1045" y="729">freed_berth_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="729">INT</text>
+<text class="col" x="1045" y="746">promoted_pnr / promoted_passenger_id</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="746">NULLABLE</text>
+<text class="col" x="1045" y="763">previous_status -&gt; new_status</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="763">VARCHAR</text>
+<text class="col" x="1045" y="780">refund_paise / notes</text>
+<text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="1460" y="780">INT/TEXT</text>
+<path class="arr" d="M 235 335 L 265 140"/>
+<path class="arr" d="M 105 352 L 85 245"/>
+<path class="arr" d="M 530 140 L 460 140"/>
+<path class="arr" d="M 765 120 Q 610 85 460 120"/>
+<path class="arr" d="M 755 290 L 820 245"/>
+<path class="arr" d="M 350 605 L 310 605"/>
+<path class="arr" d="M 675 655 L 635 605"/>
+<path class="arr" d="M 800 560 L 755 430"/>
+<path class="arr" d="M 675 585 Q 590 420 590 245"/>
+<path class="arr" d="M 180 560 Q 480 490 560 245"/>
+<path class="arr" d="M 1035 485 Q 650 860 180 765"/>
+<path class="arr" d="M 1035 675 Q 985 470 740 140"/>
 </svg>

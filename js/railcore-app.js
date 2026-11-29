@@ -60,10 +60,11 @@ function navigate(section) {
 
     document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.dataset.section === section;
-        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('bg-[#0b1f3a]', active);
         btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-xs', active);
         btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('hover:bg-slate-100', !active);
+        btn.classList.toggle('hover:bg-white', !active);
     });
 
     if (section === 'search') runSearch();
@@ -74,6 +75,33 @@ function navigate(section) {
     if (section === 'concurrency') renderSegmentVisualizer();
 }
 
+function swapStations() {
+    const f = document.getElementById('search-from');
+    const t = document.getElementById('search-to');
+    const tmp = f.value;
+    f.value = t.value;
+    t.value = tmp;
+    runSearch();
+}
+
+function setQuickRoute(from, to) {
+    document.getElementById('search-from').value = from;
+    document.getElementById('search-to').value = to;
+    runSearch();
+}
+
+function switchDiagram(kind) {
+    ['er', 'rel', 'arch'].forEach(k => {
+        document.getElementById(`diag-view-${k}`).classList.toggle('hidden', k !== kind);
+        const btn = document.getElementById(`diag-btn-${k}`);
+        if (k === kind) {
+            btn.className = 'px-3 py-1.5 rounded-md font-semibold bg-[#0b1f3a] text-white';
+        } else {
+            btn.className = 'px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-900';
+        }
+    });
+}
+
 // ---------------------------------------------------------------------------
 // Auth & OAuth Modal
 // ---------------------------------------------------------------------------
@@ -82,24 +110,24 @@ function renderAuthHeader() {
     const box = document.getElementById('auth-header-box');
     if (!u) {
         box.innerHTML = `
-            <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+            <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
                 Public Read-Only
             </span>
-            <button onclick="openAuthModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+            <button onclick="openAuthModal()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-xs">
                 Sign In / OAuth
             </button>
         `;
     } else {
         const roleTag = u.role === 'TEACHER_ADMIN'
-            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">TEACHER / ADMIN</span>`
-            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">PASSENGER</span>`;
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">TEACHER / ADMIN</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">PASSENGER</span>`;
         box.innerHTML = `
             <div class="flex items-center gap-2.5">
                 <div class="text-right hidden sm:block">
-                    <div class="text-xs font-semibold text-slate-900">${escapeHtml(u.full_name)}</div>
+                    <div class="text-xs font-semibold text-white">${escapeHtml(u.full_name)}</div>
                     <div class="flex items-center justify-end gap-1">${roleTag}</div>
                 </div>
-                <button onclick="doLogout()" class="text-xs font-medium text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 px-2.5 py-1.5 rounded-lg transition">
+                <button onclick="doLogout()" class="text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-rose-700 border border-slate-700 px-2.5 py-1.5 rounded-lg transition">
                     Sign Out
                 </button>
             </div>

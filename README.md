@@ -1,4 +1,4 @@
-﻿# RailCore 3.0 — Intelligent Railway Reservation & Management System
+# RailCore 3.0 — Intelligent Railway Reservation & Management System
 
 > **Independent Academic DBMS Prototype** (inspired by Indian Railways reservation mechanics; not an official IRCTC product).
 

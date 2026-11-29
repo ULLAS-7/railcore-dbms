@@ -40,6 +40,8 @@
 <text class="rlbl" x="1030" y="780">HAS</text>
 <polygon class="rel" points="1160,72.0 1225.0,100 1160,128.0 1095.0,100"/>
 <text class="rlbl" x="1160" y="100">STOPS_AT</text>
+<polygon class="rel" points="900,327.0 965.0,355 900,383.0 835.0,355"/>
+<text class="rlbl" x="900" y="355">MARSHALS</text>
 <line class="edge" x1="200" y1="233" x2="200" y2="323"/>
 <text class="card" x="214" y="280">1</text>
 <line class="edge" x1="200" y1="387" x2="200" y2="477"/>
@@ -77,12 +79,16 @@
 <text class="card" x="1040" y="88">M</text>
 <line class="edge" x1="1160" y1="128" x2="1160" y2="187"/>
 <text class="card" x="1175" y="160">N</text>
+<line class="edge" x1="1110" y1="233" x2="945" y2="338"/>
+<text class="card" x="1040" y="285">1</text>
+<line class="edge" x1="900" y1="383" x2="900" y2="757"/>
+<text class="card" x="914" y="620">N</text>
 <line class="edge" x1="80" y1="150" x2="160" y2="187"/>
 <ellipse class="attr" cx="80" cy="150" rx="52" ry="18"/>
 <text class="albl pk" x="80" y="150">user_id</text>
-<line class="edge" x1="200" y1="130" x2="200" y2="187"/>
-<ellipse class="attr" cx="200" cy="130" rx="48" ry="18"/>
-<text class="albl" x="200" y="130">email</text>
+<line class="edge" x1="200" y1="125" x2="200" y2="187"/>
+<ellipse class="attr" cx="200" cy="125" rx="48" ry="18"/>
+<text class="albl" x="200" y="125">email</text>
 <line class="edge" x1="315" y1="150" x2="240" y2="187"/>
 <ellipse class="attr" cx="315" cy="150" rx="44" ry="18"/>
 <text class="albl" x="315" y="150">role</text>
@@ -122,9 +128,9 @@
 <line class="edge" x1="1300" y1="250" x2="1230" y2="225"/>
 <ellipse class="attr" cx="1300" cy="250" rx="52" ry="18"/>
 <text class="albl" x="1300" y="250">train_name</text>
-<line class="edge" x1="800" y1="100" x2="850" y2="100"/>
-<ellipse class="attr" cx="800" cy="100" rx="60" ry="18"/>
-<text class="albl pk" x="800" y="100">station_code</text>
+<line class="edge" x1="775" y1="100" x2="850" y2="100"/>
+<ellipse class="attr" cx="775" cy="100" rx="58" ry="18"/>
+<text class="albl pk" x="775" y="100">station_code</text>
 <line class="edge" x1="1295" y1="780" x2="1230" y2="780"/>
 <ellipse class="attr" cx="1295" cy="780" rx="48" ry="18"/>
 <text class="albl pk" x="1295" y="780">berth_id</text>

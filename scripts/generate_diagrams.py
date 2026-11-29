@@ -66,6 +66,7 @@ def generate_er_svg() -> str:
     diamond(1160, 640, 130, 64, "LOCKS")
     diamond(1030, 780, 110, 56, "HAS")
     diamond(1160, 100, 130, 56, "STOPS_AT")
+    diamond(900, 355, 130, 56, "MARSHALS")
 
     # Connections + Cardinalities
     edge(200, 233, 200, 323, "1", 214, 280)
@@ -86,11 +87,13 @@ def generate_er_svg() -> str:
     edge(1085, 780, 1090, 780)
     edge(990, 100, 1095, 100, "M", 1040, 88)
     edge(1160, 128, 1160, 187, "N", 1175, 160)
+    edge(1110, 233, 945, 338, "1", 1040, 285)
+    edge(900, 383, 900, 757, "N", 914, 620)
 
-    # Key Attributes (Ovals)
+    # Key Attributes (Ovals) — spaced cleanly with zero overlap
     attr_defs = [
         (80, 150, 52, 18, "user_id", True, 160, 187),
-        (200, 130, 48, 18, "email", False, 200, 187),
+        (200, 125, 48, 18, "email", False, 200, 187),
         (315, 150, 44, 18, "role", False, 240, 187),
         (75, 450, 62, 18, "pnr_number", True, 135, 485),
         (75, 550, 58, 18, "overall_status", False, 135, 515),
@@ -104,7 +107,7 @@ def generate_er_svg() -> str:
         (745, 130, 58, 18, "journey_date", False, 705, 187),
         (1300, 165, 62, 18, "train_number", True, 1230, 195),
         (1300, 250, 52, 18, "train_name", False, 1230, 225),
-        (800, 100, 60, 18, "station_code", True, 850, 100),
+        (775, 100, 58, 18, "station_code", True, 850, 100),
         (1295, 780, 48, 18, "berth_id", True, 1230, 780),
         (770, 780, 48, 18, "coach_id", True, 830, 780),
     ]

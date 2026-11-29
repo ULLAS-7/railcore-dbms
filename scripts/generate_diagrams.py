@@ -54,7 +54,7 @@ def generate_er_svg() -> str:
     rect(1320, 260, 140, 46, "TRAINS")
     rect(940, 115, 140, 46, "STATIONS")
     rect(1160, 850, 140, 46, "BERTHS")
-    rect(1430, 850, 140, 46, "COACHES")
+    rect(1445, 850, 140, 46, "COACHES")
 
     # Relationships
     diamond(220, 390, 130, 62, "MAKES")
@@ -64,9 +64,9 @@ def generate_er_svg() -> str:
     diamond(450, 400, 140, 62, "RESERVED_ON")
     diamond(1000, 260, 140, 62, "OPERATES")
     diamond(1160, 695, 130, 62, "LOCKS")
-    diamond(1300, 850, 105, 56, "HAS")
+    diamond(1300, 850, 100, 56, "HAS")
     diamond(1160, 115, 130, 56, "STOPS_AT")
-    diamond(1430, 420, 130, 58, "MARSHALS")
+    diamond(1445, 420, 130, 58, "MARSHALS")
 
     # Connections + Cardinalities
     edge(220, 263, 220, 359, "1", 234, 310)
@@ -83,12 +83,12 @@ def generate_er_svg() -> str:
     edge(1070, 260, 1250, 260, "1", 1160, 246)
     edge(1160, 563, 1160, 664, "N", 1175, 615)
     edge(1160, 726, 1160, 827, "1", 1175, 780)
-    edge(1230, 850, 1248, 850, "N", 1238, 836)
-    edge(1352, 850, 1360, 850, "1", 1356, 836)
+    edge(1230, 850, 1250, 850, "N", 1237, 834)
+    edge(1350, 850, 1375, 850, "1", 1360, 834)
     edge(1010, 115, 1095, 115, "M", 1050, 101)
     edge(1225, 115, 1320, 237, "N", 1285, 165)
-    edge(1355, 283, 1430, 391, "1", 1405, 330)
-    edge(1430, 449, 1430, 827, "N", 1445, 640)
+    edge(1355, 283, 1445, 391, "1", 1418, 326)
+    edge(1445, 449, 1445, 827, "N", 1460, 640)
 
     # Key Attributes (Ovals) — generous spacing, zero overlap
     attr_defs = [

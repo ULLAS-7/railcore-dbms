@@ -12,13 +12,13 @@ os.makedirs(DIAG_DIR, exist_ok=True)
 
 
 def generate_er_svg() -> str:
-    # Textbook Chen-notation ER Diagram on clean white background
-    w, h = 1400, 920
+    # Textbook Chen-notation ER Diagram on clean white background (zero overlaps)
+    w, h = 1560, 1000
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="background:#ffffff;font-family:Inter,Arial,sans-serif;">',
         '<defs><style>.ent{fill:#f8fafc;stroke:#0f172a;stroke-width:2}.rel{fill:#eff6ff;stroke:#1e3a8a;stroke-width:2}.attr{fill:#ffffff;stroke:#475569;stroke-width:1.4}.lbl{font-size:13px;font-weight:700;fill:#0f172a;text-anchor:middle;dominant-baseline:central}.rlbl{font-size:12px;font-weight:700;fill:#1e3a8a;text-anchor:middle;dominant-baseline:central}.albl{font-size:11px;fill:#334155;text-anchor:middle;dominant-baseline:central}.pk{text-decoration:underline;font-weight:700;fill:#0f172a}.card{font-size:12px;font-weight:700;fill:#0f766e}.edge{stroke:#334155;stroke-width:1.6;fill:none}.dbedge{stroke:#334155;stroke-width:4;fill:none}</style></defs>',
-        '<text x="700" y="32" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore — Conceptual ER Diagram (Chen Notation)</text>',
-        '<text x="700" y="52" style="font-size:12px;fill:#64748b;text-anchor:middle;">Core Railway Reservation Workflow (Underlined = Primary Key | Double Line = Total Participation)</text>',
+        '<text x="780" y="32" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore — Conceptual ER Diagram (Chen Notation)</text>',
+        '<text x="780" y="52" style="font-size:12px;fill:#64748b;text-anchor:middle;">Core Railway Reservation Workflow (Underlined = Primary Key | Double Line = Total Participation)</text>',
     ]
 
     def rect(x, y, rw, rh, label):
@@ -44,72 +44,72 @@ def generate_er_svg() -> str:
         if card:
             lines.append(f'<text class="card" x="{cx}" y="{cy}">{card}</text>')
 
-    # Entities
-    rect(200, 210, 140, 46, "USERS")
-    rect(200, 500, 150, 46, "BOOKINGS")
-    rect(680, 500, 190, 46, "BOOKING_PASSENGERS")
-    rect(1160, 500, 180, 46, "SEAT_ALLOCATIONS")
-    rect(200, 780, 150, 46, "PAYMENTS")
-    rect(680, 210, 150, 46, "TRAIN_RUNS")
-    rect(1160, 210, 140, 46, "TRAINS")
-    rect(1160, 780, 140, 46, "BERTHS")
-    rect(900, 780, 140, 46, "COACHES")
-    rect(920, 100, 140, 46, "STATIONS")
+    # Entities (Clean Grid)
+    rect(220, 240, 140, 46, "USERS")
+    rect(220, 540, 150, 46, "BOOKINGS")
+    rect(220, 850, 150, 46, "PAYMENTS")
+    rect(700, 540, 190, 46, "BOOKING_PASSENGERS")
+    rect(1160, 540, 170, 46, "SEAT_ALLOCATIONS")
+    rect(680, 260, 150, 46, "TRAIN_RUNS")
+    rect(1320, 260, 140, 46, "TRAINS")
+    rect(940, 115, 140, 46, "STATIONS")
+    rect(1160, 850, 140, 46, "BERTHS")
+    rect(1430, 850, 140, 46, "COACHES")
 
     # Relationships
-    diamond(200, 355, 130, 64, "MAKES")
-    diamond(440, 500, 130, 64, "CONTAINS")
-    diamond(925, 500, 140, 64, "OCCUPIES")
-    diamond(200, 640, 140, 64, "SETTLED_BY")
-    diamond(440, 355, 140, 64, "RESERVED_ON")
-    diamond(920, 210, 140, 64, "OPERATES")
-    diamond(1160, 640, 130, 64, "LOCKS")
-    diamond(1030, 780, 110, 56, "HAS")
-    diamond(1160, 100, 130, 56, "STOPS_AT")
-    diamond(900, 355, 130, 56, "MARSHALS")
+    diamond(220, 390, 130, 62, "MAKES")
+    diamond(220, 695, 140, 62, "SETTLED_BY")
+    diamond(460, 540, 130, 62, "CONTAINS")
+    diamond(935, 540, 135, 62, "OCCUPIES")
+    diamond(450, 400, 140, 62, "RESERVED_ON")
+    diamond(1000, 260, 140, 62, "OPERATES")
+    diamond(1160, 695, 130, 62, "LOCKS")
+    diamond(1300, 850, 105, 56, "HAS")
+    diamond(1160, 115, 130, 56, "STOPS_AT")
+    diamond(1430, 420, 130, 58, "MARSHALS")
 
     # Connections + Cardinalities
-    edge(200, 233, 200, 323, "1", 214, 280)
-    edge(200, 387, 200, 477, "N", 214, 435)
-    edge(275, 500, 375, 500, "1", 325, 488)
-    edge(505, 500, 585, 500, "N", 545, 488, total=True)
-    edge(775, 500, 855, 500, "1", 815, 488)
-    edge(995, 500, 1070, 500, "N", 1030, 488)
-    edge(200, 523, 200, 608, "1", 214, 565)
-    edge(200, 672, 200, 757, "1", 214, 715, total=True)
-    edge(250, 477, 390, 375, "N", 310, 415)
-    edge(490, 335, 630, 233, "1", 565, 295)
-    edge(755, 210, 850, 210, "N", 805, 198, total=True)
-    edge(990, 210, 1090, 210, "1", 1040, 198)
-    edge(1160, 523, 1160, 608, "N", 1175, 565)
-    edge(1160, 672, 1160, 757, "1", 1175, 715)
-    edge(970, 780, 975, 780)
-    edge(1085, 780, 1090, 780)
-    edge(990, 100, 1095, 100, "M", 1040, 88)
-    edge(1160, 128, 1160, 187, "N", 1175, 160)
-    edge(1110, 233, 945, 338, "1", 1040, 285)
-    edge(900, 383, 900, 757, "N", 914, 620)
+    edge(220, 263, 220, 359, "1", 234, 310)
+    edge(220, 421, 220, 517, "N", 234, 470)
+    edge(220, 563, 220, 664, "1", 234, 615)
+    edge(220, 726, 220, 827, "1", 234, 780, total=True)
+    edge(295, 540, 395, 540, "1", 345, 526)
+    edge(525, 540, 605, 540, "N", 565, 526, total=True)
+    edge(795, 540, 868, 540, "1", 830, 526)
+    edge(1002, 540, 1075, 540, "N", 1040, 526)
+    edge(275, 517, 405, 420, "N", 330, 458)
+    edge(495, 380, 630, 283, "1", 570, 342)
+    edge(755, 260, 930, 260, "N", 840, 246, total=True)
+    edge(1070, 260, 1250, 260, "1", 1160, 246)
+    edge(1160, 563, 1160, 664, "N", 1175, 615)
+    edge(1160, 726, 1160, 827, "1", 1175, 780)
+    edge(1230, 850, 1248, 850, "N", 1238, 836)
+    edge(1352, 850, 1360, 850, "1", 1356, 836)
+    edge(1010, 115, 1095, 115, "M", 1050, 101)
+    edge(1225, 115, 1320, 237, "N", 1285, 165)
+    edge(1355, 283, 1430, 391, "1", 1405, 330)
+    edge(1430, 449, 1430, 827, "N", 1445, 640)
 
-    # Key Attributes (Ovals) — spaced cleanly with zero overlap
+    # Key Attributes (Ovals) — generous spacing, zero overlap
     attr_defs = [
-        (80, 150, 52, 18, "user_id", True, 160, 187),
-        (200, 125, 48, 18, "email", False, 200, 187),
-        (315, 150, 44, 18, "role", False, 240, 187),
-        (75, 450, 62, 18, "pnr_number", True, 135, 485),
-        (75, 550, 58, 18, "overall_status", False, 135, 515),
-        (680, 415, 62, 18, "passenger_id", True, 680, 477),
-        (680, 585, 62, 18, "current_status", False, 680, 523),
-        (1290, 435, 60, 18, "allocation_id", True, 1220, 477),
-        (1300, 565, 44, 18, "leg_seq", False, 1220, 523),
-        (75, 780, 56, 18, "payment_id", True, 125, 780),
-        (200, 860, 58, 18, "amount_paise", False, 200, 803),
-        (600, 130, 48, 18, "run_id", True, 650, 187),
-        (745, 130, 58, 18, "journey_date", False, 705, 187),
-        (1300, 165, 62, 18, "train_number", True, 1230, 195),
-        (1300, 250, 52, 18, "train_name", False, 1230, 225),
-        (775, 100, 58, 18, "station_code", True, 850, 100),
-        (1295, 780, 48, 18, "berth_id", True, 1230, 780),
-        (770, 780, 48, 18, "coach_id", True, 830, 780),
+        (100, 145, 52, 18, "user_id", True, 180, 217),
+        (220, 125, 48, 18, "email", False, 220, 217),
+        (340, 145, 44, 18, "role", False, 260, 217),
+        (85, 485, 62, 18, "pnr_number", True, 145, 525),
+        (85, 595, 58, 18, "overall_status", False, 145, 555),
+        (700, 445, 62, 18, "passenger_id", True, 700, 517),
+        (700, 635, 62, 18, "current_status", False, 700, 563),
+        (1295, 470, 60, 18, "allocation_id", True, 1215, 517),
+        (1295, 610, 46, 18, "leg_seq", False, 1215, 563),
+        (85, 850, 56, 18, "payment_id", True, 145, 850),
+        (220, 945, 58, 18, "amount_paise", False, 220, 873),
+        (595, 170, 48, 18, "run_id", True, 650, 237),
+        (755, 175, 58, 18, "journey_date", False, 710, 237),
+        (1455, 195, 62, 18, "train_number", True, 1390, 245),
+        (1455, 315, 54, 18, "train_name", False, 1390, 275),
+        (775, 95, 58, 18, "station_code", True, 870, 108),
+        (1160, 945, 48, 18, "berth_id", True, 1160, 873),
+        (1430, 945, 48, 18, "coach_id", True, 1430, 873),
     ]
     for ax, ay, rx, ry, lbl, pk, ex, ey in attr_defs:
         edge(ax, ay, ex, ey)

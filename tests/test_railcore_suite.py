@@ -189,3 +189,26 @@ def test_public_pnr_redacts_sensitive_fields(client):
     assert data["authorized"] is False
     assert data["records"][0]["passenger_name"].endswith("***")
     assert data["records"][0]["age"] is None
+
+
+def test_admin_crud_trains_runs_and_fare_rules(client):
+    tok = _login(client, "teacher@railcore.in", "AdminDBMS@2026")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    # 1. Deleting referenced train 20608 must be blocked (409)
+    del_ref = client.delete("/api/admin/trains/20608", headers=headers)
+    assert del_ref.status_code == 409
+
+    # 2. Add and delete an unreferenced train
+    add_tr = client.post("/api/admin/trains", headers=headers, json={
+        "train_number": 12999, "train_name": "Test Express", "train_type": "Express", "base_speed_kmph": 70.0
+    })
+    assert add_tr.status_code == 200
+    assert client.delete("/api/admin/trains/12999", headers=headers).status_code == 200
+
+    # 3. Update fare rule and verify persisted
+    upd_fr = client.put("/api/admin/fare-rules/1", headers=headers, json={"base_rate_paise_per_km": 200, "tatkal_surcharge_pct": 25})
+    assert upd_fr.status_code == 200
+    rules = client.get("/api/admin/fare-rules").json()
+    assert rules[0]["base_rate_paise_per_km"] == 200
+

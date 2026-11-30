@@ -69,14 +69,19 @@ INSERT INTO train_route_stops (train_number, station_code, stop_sequence_number,
 (12627, 'YPR', 2, '19:35', '19:40', 5, 12.0, 0, 3),
 (12627, 'NDLS', 3, '09:00', NULL, 0, 2400.0, 2, 12);
 
--- 5. Train Runs (Scheduled Journeys across multiple upcoming dates)
+-- 5. Train Runs (Scheduled Journeys across Today, +1, +2, +3 days)
 INSERT INTO train_runs (run_id, train_number, journey_date, run_status, rac_limit_per_class, wl_limit_per_class) VALUES
 (1, 20608, date('now', '+1 day'), 'SCHEDULED', 4, 10),
 (2, 20608, date('now', '+2 day'), 'SCHEDULED', 4, 10),
 (3, 20607, date('now', '+1 day'), 'SCHEDULED', 4, 10),
 (4, 12028, date('now', '+1 day'), 'SCHEDULED', 4, 10),
 (5, 22691, date('now', '+1 day'), 'SCHEDULED', 4, 10),
-(6, 12627, date('now', '+1 day'), 'SCHEDULED', 4, 10);
+(6, 12627, date('now', '+1 day'), 'SCHEDULED', 4, 10),
+(7, 20608, date('now'), 'SCHEDULED', 4, 10),
+(8, 20607, date('now'), 'SCHEDULED', 4, 10),
+(9, 22691, date('now'), 'SCHEDULED', 4, 10),
+(10, 20607, date('now', '+2 day'), 'SCHEDULED', 4, 10),
+(11, 20608, date('now', '+3 day'), 'SCHEDULED', 4, 10);
 
 -- 6. Coaches (Unique designators per train!)
 INSERT INTO coaches (coach_id, train_number, coach_position, coach_designator, class_code, total_berths) VALUES

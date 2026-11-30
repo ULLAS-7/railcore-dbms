@@ -90,13 +90,13 @@ const RailCoreDB = (() => {
         };
 
         if (target === 'BOTH' || target === 'MAIN') {
-            const saved = !forceReset ? await idbGet('main_db') : null;
+            const saved = !forceReset ? await idbGet('main_db_v31') : null;
             if (saved) {
                 mainDb = new SQL.Database(new Uint8Array(saved));
                 mainDb.run('PRAGMA foreign_keys = ON;');
             } else {
                 mainDb = await loadFresh();
-                await idbSet('main_db', mainDb.export());
+                await idbSet('main_db_v31', mainDb.export());
             }
             inTxMain = false;
         }
@@ -119,7 +119,7 @@ const RailCoreDB = (() => {
         if (workspace === 'SANDBOX') {
             if (!inTxSandbox && sandboxDb) await idbSet('sandbox_db', sandboxDb.export());
         } else {
-            if (!inTxMain && mainDb) await idbSet('main_db', mainDb.export());
+            if (!inTxMain && mainDb) await idbSet('main_db_v31', mainDb.export());
         }
     }
 
@@ -542,12 +542,60 @@ const RailCoreDB = (() => {
         }
     }
 
+    async function getFareRules() {
+        if (mode === 'api') return apiFetch('/api/admin/fare-rules');
+        return queryAll(mainDb, 'SELECT * FROM fare_rules ORDER BY rule_id');
+    }
+
+    async function updateFareRule(ruleId, baseRatePaise, tatkalPct) {
+        if (mode === 'api') return apiFetch(`/api/admin/fare-rules/${ruleId}`, { method: 'PUT', body: JSON.stringify({ base_rate_paise_per_km: baseRatePaise, tatkal_surcharge_pct: tatkalPct }) });
+        if (!currentUser || currentUser.role !== 'TEACHER_ADMIN') throw new Error('Teacher/Admin role required.');
+        mainDb.run('UPDATE fare_rules SET base_rate_paise_per_km = ?, tatkal_surcharge_pct = ? WHERE rule_id = ?', [baseRatePaise, tatkalPct, ruleId]);
+        await persistWasm('TEACHER_DEMO');
+        return { status: 'updated' };
+    }
+
+    async function getTrains() {
+        if (mode === 'api') return apiFetch('/api/admin/trains');
+        return queryAll(mainDb, 'SELECT * FROM trains ORDER BY train_number');
+    }
+
+    async function addTrain(tr) {
+        if (mode === 'api') return apiFetch('/api/admin/trains', { method: 'POST', body: JSON.stringify(tr) });
+        if (!currentUser || currentUser.role !== 'TEACHER_ADMIN') throw new Error('Teacher/Admin role required.');
+        mainDb.run('INSERT INTO trains VALUES (?, ?, ?, ?, ?, ?)', [tr.train_number, tr.train_name, tr.train_type, tr.running_days_bitmask || '1111111', tr.is_dynamic_fare_enabled ? 1 : 0, tr.base_speed_kmph]);
+        await persistWasm('TEACHER_DEMO');
+        return { status: 'created' };
+    }
+
+    async function deleteTrain(trainNumber) {
+        if (mode === 'api') return apiFetch(`/api/admin/trains/${trainNumber}`, { method: 'DELETE' });
+        if (!currentUser || currentUser.role !== 'TEACHER_ADMIN') throw new Error('Teacher/Admin role required.');
+        const active = queryOne(mainDb, 'SELECT COUNT(*) AS c FROM bookings b JOIN train_runs tr ON b.run_id = tr.run_id WHERE tr.train_number = ?', [trainNumber]).c;
+        if (active > 0) throw new Error(`Cannot delete train ${trainNumber}: referenced by ${active} booking(s).`);
+        mainDb.run('DELETE FROM trains WHERE train_number = ?', [trainNumber]);
+        await persistWasm('TEACHER_DEMO');
+        return { status: 'deleted' };
+    }
+
+    async function addTrainRun(trainNumber, journeyDate) {
+        if (mode === 'api') return apiFetch('/api/admin/runs', { method: 'POST', body: JSON.stringify({ train_number: trainNumber, journey_date: journeyDate }) });
+        if (!currentUser || currentUser.role !== 'TEACHER_ADMIN') throw new Error('Teacher/Admin role required.');
+        mainDb.run("INSERT INTO train_runs (train_number, journey_date, run_status) VALUES (?, ?, 'SCHEDULED')", [trainNumber, journeyDate]);
+        await persistWasm('TEACHER_DEMO');
+        return { status: 'created' };
+    }
+
     // -----------------------------------------------------------------------
     // Concurrency Experiment & SQL Studio
     // -----------------------------------------------------------------------
     async function runConcurrencyExperiment(payload) {
         if (mode === 'api') return apiFetch('/api/concurrency/run', { method: 'POST', body: JSON.stringify(payload) });
         // WASM simulated two-connection overlap proof against real uq_active_seat_leg index
+        // Clean prior synthetic test rows on reserved test berths (3 & 4) so repeated runs work cleanly
+        if (payload.berth_id === 3 || payload.berth_id === 4) {
+            mainDb.run('DELETE FROM seat_allocations WHERE run_id = ? AND berth_id = ? AND passenger_id IN (1, 2)', [payload.run_id, payload.berth_id]);
+        }
         const initial = queryAll(mainDb, "SELECT allocation_id, berth_id, leg_seq, status FROM seat_allocations WHERE run_id = ? AND berth_id = ? AND status = 'BOOKED'", [payload.run_id, payload.berth_id]);
         let txA = null, txB = null;
         mainDb.run('BEGIN;');
@@ -655,6 +703,7 @@ const RailCoreDB = (() => {
         init, getMode: () => mode, getUser, login, register, oauthDemo, logout,
         getStations, getTrainRuns, searchTrains, createBooking, getMyBookings,
         lookupPNR, cancelBooking, getAdminOverview, addStation, deleteStation,
-        prepareChart, runConcurrencyExperiment, executeSQL, resetDatabase
+        prepareChart, getFareRules, updateFareRule, getTrains, addTrain, deleteTrain, addTrainRun,
+        runConcurrencyExperiment, executeSQL, resetDatabase
     };
 })();

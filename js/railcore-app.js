@@ -5,9 +5,16 @@
 
 let activeSection = 'search';
 let bookingContext = null;
+let lastSearchResults = [];
+let adminBookingsCache = [];
 let sqlHistory = JSON.parse(localStorage.getItem('rc_sql_history') || '[]');
 let lastSqlResult = null;
 let segmentViewMode = 'reuse'; // 'reuse' | 'conflict'
+
+function setQuickDate(offset) {
+    document.getElementById('search-date').value = tomorrowISO(offset);
+    runSearch();
+}
 
 function tomorrowISO(offset = 1) {
     const d = new Date();
@@ -244,15 +251,16 @@ async function runSearch() {
     container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Querying relational schedule & route-leg availability...</div>`;
     try {
         const trains = await RailCoreDB.searchTrains(from, to, date, cls);
+        lastSearchResults = trains;
         if (!trains.length) {
             container.innerHTML = `
                 <div class="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <p class="text-sm font-semibold text-slate-800">No operating trains found for ${escapeHtml(from)} → ${escapeHtml(to)} on ${escapeHtml(date)}</p>
-                    <p class="text-xs text-slate-500 mt-1">Try MYS → MAS, MAS → MYS, or SBC → NDLS for tomorrow (${escapeHtml(tomorrowISO(1))}).</p>
+                    <p class="text-xs text-slate-500 mt-1">Try MYS → MAS, MAS → MYS, or SBC → NDLS using the Today / Tomorrow / +2d chips above.</p>
                 </div>`;
             return;
         }
-        container.innerHTML = trains.map(t => `
+        container.innerHTML = trains.map((t, tIdx) => `
             <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs hover:border-blue-300 transition">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                     <div>
@@ -288,7 +296,7 @@ async function runSearch() {
                                     ${c.available_cnf > 0 ? `AVL ${c.available_cnf}` : (c.rac_used < c.rac_limit ? `RAC ${c.rac_used + 1}` : `WL ${c.wl_used + 1}`)}
                                 </span>
                             </div>
-                            <button onclick='openBookingDrawer(${JSON.stringify({ ...t, selected_class: c.class_code, fare_inr: c.fare_inr })})'
+                            <button onclick="openBookingByIndex(${tIdx}, '${escapeHtml(c.class_code)}', ${c.fare_inr})"
                                 class="w-full bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold py-1.5 rounded-md transition">
                                 Book Ticket
                             </button>
@@ -300,6 +308,12 @@ async function runSearch() {
     } catch (err) {
         container.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-4 text-xs font-medium">${escapeHtml(err.message)}</div>`;
     }
+}
+
+function openBookingByIndex(tIdx, classCode, fareInr) {
+    const t = lastSearchResults[tIdx];
+    if (!t) return;
+    openBookingDrawer({ ...t, selected_class: classCode, fare_inr: fareInr });
 }
 
 function openBookingDrawer(ctx) {
@@ -551,16 +565,8 @@ async function loadAdminData() {
         `;
 
         // Reservations & Audit
-        document.getElementById('admin-reservations-tbody').innerHTML = data.bookings.map(b => `
-            <tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-mono font-bold text-slate-900">${escapeHtml(b.pnr_number)}</td>
-                <td class="p-2.5">${b.train_number} (${escapeHtml(b.class_code)})</td>
-                <td class="p-2.5">${escapeHtml(b.boarding_station)} → ${escapeHtml(b.destination_station)}</td>
-                <td class="p-2.5 font-medium">${escapeHtml(b.passenger_name)}</td>
-                <td class="p-2.5">${statusBadge(b.current_status)} ${b.rac_or_wl_number ? `#${b.rac_or_wl_number}` : ''}</td>
-                <td class="p-2.5 font-mono">${b.coach_designator ? `${escapeHtml(b.coach_designator)}/${b.berth_number}` : '—'}</td>
-                <td class="p-2.5 font-mono text-right">₹${b.passenger_fare_inr}</td>
-            </tr>`).join('');
+        adminBookingsCache = data.bookings;
+        filterAdminReservations();
 
         document.getElementById('admin-audit-tbody').innerHTML = data.audit_logs.length
             ? data.audit_logs.map(a => `
@@ -591,6 +597,40 @@ async function loadAdminData() {
     }
 }
 
+function filterAdminReservations() {
+    const q = (document.getElementById('res-filter-q')?.value || '').trim().toLowerCase();
+    const st = document.getElementById('res-filter-status')?.value || 'ALL';
+    const filtered = adminBookingsCache.filter(b => {
+        const matchQ = !q || b.pnr_number.toLowerCase().includes(q) || b.passenger_name.toLowerCase().includes(q);
+        const matchSt = st === 'ALL' || b.current_status === st;
+        return matchQ && matchSt;
+    });
+    document.getElementById('admin-reservations-tbody').innerHTML = filtered.length ? filtered.map(b => `
+        <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-mono font-bold text-slate-900">${escapeHtml(b.pnr_number)}</td>
+            <td class="p-2.5">${b.train_number} (${escapeHtml(b.class_code)})</td>
+            <td class="p-2.5">${escapeHtml(b.boarding_station)} → ${escapeHtml(b.destination_station)}</td>
+            <td class="p-2.5 font-medium">${escapeHtml(b.passenger_name)}</td>
+            <td class="p-2.5">${statusBadge(b.current_status)} ${b.rac_or_wl_number ? `#${b.rac_or_wl_number}` : ''}</td>
+            <td class="p-2.5 font-mono">${b.coach_designator ? `${escapeHtml(b.coach_designator)}/${b.berth_number}` : '—'}</td>
+            <td class="p-2.5 font-mono text-right">₹${b.passenger_fare_inr}</td>
+            <td class="p-2.5 text-right">
+                ${b.current_status !== 'CAN' ? `<button onclick="adminCancelPNR('${escapeHtml(b.pnr_number)}')" class="text-xs text-rose-600 hover:underline font-semibold">Cancel</button>` : '<span class="text-slate-400">—</span>'}
+            </td>
+        </tr>`).join('') : `<tr><td colspan="8" class="p-4 text-center text-slate-400">No reservations match the current filter.</td></tr>`;
+}
+
+async function adminCancelPNR(pnr) {
+    if (!confirm(`Cancel PNR ${pnr} and trigger automatic RAC/WL promotion?`)) return;
+    try {
+        const res = await RailCoreDB.cancelBooking(pnr);
+        showToast(`PNR ${pnr} cancelled (${res.audit_events.length} audit events).`, 'success');
+        await loadAdminData();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 async function loadRailwayManagement() {
     const stations = await RailCoreDB.getStations();
     document.getElementById('mgmt-stations-tbody').innerHTML = stations.map(s => `
@@ -604,6 +644,22 @@ async function loadRailwayManagement() {
             </td>
         </tr>`).join('');
 
+    const trains = await RailCoreDB.getTrains();
+    document.getElementById('mgmt-trains-tbody').innerHTML = trains.map(t => `
+        <tr>
+            <td class="p-2.5 font-mono font-bold text-slate-900">${t.train_number}</td>
+            <td class="p-2.5 font-medium">${escapeHtml(t.train_name)}</td>
+            <td class="p-2.5 text-slate-600">${escapeHtml(t.train_type)}</td>
+            <td class="p-2.5 text-right"><button onclick="removeTrain(${t.train_number})" class="text-xs text-rose-600 hover:underline font-medium">Delete</button></td>
+        </tr>`).join('');
+
+    const runTrainSel = document.getElementById('run-train-select');
+    if (runTrainSel) {
+        runTrainSel.innerHTML = trains.map(t => `<option value="${t.train_number}">${t.train_number} — ${escapeHtml(t.train_name)}</option>`).join('');
+    }
+    const runDateEl = document.getElementById('run-date-input');
+    if (runDateEl && !runDateEl.value) runDateEl.value = tomorrowISO(3);
+
     const runs = await RailCoreDB.getTrainRuns();
     document.getElementById('mgmt-runs-tbody').innerHTML = runs.map(r => `
         <tr>
@@ -615,6 +671,69 @@ async function loadRailwayManagement() {
                 ${r.run_status === 'SCHEDULED' ? `<button onclick="runChartPrep(${r.run_id})" class="text-xs bg-slate-900 text-white px-2.5 py-1 rounded font-medium">Prepare Chart</button>` : '<span class="text-xs text-slate-400">Finalized</span>'}
             </td>
         </tr>`).join('');
+
+    const fares = await RailCoreDB.getFareRules();
+    document.getElementById('mgmt-fares-tbody').innerHTML = fares.map(f => `
+        <tr>
+            <td class="p-2 font-medium">${escapeHtml(f.train_type)}</td>
+            <td class="p-2 font-mono font-bold">${escapeHtml(f.class_code)}</td>
+            <td class="p-2"><input id="fr-rate-${f.rule_id}" type="number" min="1" value="${f.base_rate_paise_per_km}" class="w-20 border border-slate-300 rounded px-2 py-1 font-mono text-xs"></td>
+            <td class="p-2"><input id="fr-tq-${f.rule_id}" type="number" min="0" max="100" value="${f.tatkal_surcharge_pct}" class="w-16 border border-slate-300 rounded px-2 py-1 font-mono text-xs"></td>
+            <td class="p-2 text-right"><button onclick="saveFareRule(${f.rule_id})" class="text-xs bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded font-semibold">Save</button></td>
+        </tr>`).join('');
+}
+
+async function handleAddTrain(e) {
+    e.preventDefault();
+    try {
+        await RailCoreDB.addTrain({
+            train_number: parseInt(document.getElementById('tr-num').value, 10),
+            train_name: document.getElementById('tr-name').value.trim(),
+            train_type: document.getElementById('tr-type').value,
+            running_days_bitmask: '1111111',
+            is_dynamic_fare_enabled: 1,
+            base_speed_kmph: 85.0
+        });
+        showToast('Train added to trains master.', 'success');
+        e.target.reset();
+        await loadRailwayManagement();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function removeTrain(trainNumber) {
+    try {
+        await RailCoreDB.deleteTrain(trainNumber);
+        showToast(`Deleted train ${trainNumber}`, 'success');
+        await loadRailwayManagement();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function handleAddTrainRun(e) {
+    e.preventDefault();
+    try {
+        const tn = parseInt(document.getElementById('run-train-select').value, 10);
+        const dt = document.getElementById('run-date-input').value;
+        await RailCoreDB.addTrainRun(tn, dt);
+        showToast(`Scheduled run for Train ${tn} on ${dt}`, 'success');
+        await loadRailwayManagement();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function saveFareRule(ruleId) {
+    try {
+        const rate = parseInt(document.getElementById(`fr-rate-${ruleId}`).value, 10);
+        const tq = parseInt(document.getElementById(`fr-tq-${ruleId}`).value, 10);
+        await RailCoreDB.updateFareRule(ruleId, rate, tq);
+        showToast(`Fare rule #${ruleId} updated — Search & Booking will use the new rate.`, 'success');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
 }
 
 async function handleAddStation(e) {
@@ -831,23 +950,68 @@ async function renderSegmentVisualizer() {
                     </div>`;
                 }).join('')}
             </div>`;
+        await renderTriggerDemo();
     } catch (err) {
         box.innerHTML = `<div class="text-xs text-rose-600">${escapeHtml(err.message)}</div>`;
     }
 }
 
-async function runLiveConcurrencyTest() {
+async function renderTriggerDemo() {
+    const box = document.getElementById('trigger-demo-box');
+    if (!box) return;
+    try {
+        const res = await RailCoreDB.executeSQL(
+            `SELECT pnr_number, passenger_name, booking_status, current_status, coach_designator, berth_number, rac_or_wl_number
+             FROM vw_pnr_complete_status
+             WHERE pnr_number IN ('2345678905', '2345678903', '2345678904')
+             ORDER BY CASE pnr_number WHEN '2345678905' THEN 1 WHEN '2345678903' THEN 2 ELSE 3 END`,
+            'PUBLIC_READONLY'
+        );
+        box.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${res.rows.map(r => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-mono text-xs font-bold text-slate-900">PNR ${escapeHtml(r[0])}</span>
+                            ${statusBadge(r[3])} ${r[6] ? `<span class="text-[11px] font-mono font-bold">#${r[6]}</span>` : ''}
+                        </div>
+                        <div class="text-xs font-semibold text-slate-800">${escapeHtml(r[1])}</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Booked: ${escapeHtml(r[2])} • Berth: <span class="font-mono font-semibold">${r[4] ? `${escapeHtml(r[4])}/${r[5]}` : 'Unallocated'}</span></div>
+                    </div>
+                `).join('')}
+            </div>`;
+    } catch (err) {
+        box.innerHTML = `<div class="text-xs text-rose-600">${escapeHtml(err.message)}</div>`;
+    }
+}
+
+async function runLiveTriggerDemo() {
+    try {
+        const res = await RailCoreDB.cancelBooking('2345678905');
+        showToast(`Trigger fired! ${res.audit_events.length} promotion/audit records written.`, 'success');
+        await renderTriggerDemo();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function runLiveConcurrencyTest(isOverlap = true) {
     const out = document.getElementById('concurrency-result-box');
-    out.innerHTML = `<div class="p-4 text-xs text-slate-500">Running simultaneous overlapping transactions against uq_active_seat_leg...</div>`;
+    const berthId = isOverlap ? 3 : 4;
+    const txBFrom = isOverlap ? 2 : 2;
+    const txBTo = 4;
+    const txAFrom = 1;
+    const txATo = isOverlap ? 3 : 2;
+    out.innerHTML = `<div class="p-4 text-xs text-slate-500">Running simultaneous transactions against uq_active_seat_leg...</div>`;
     try {
         const res = await RailCoreDB.runConcurrencyExperiment({
-            run_id: 1, berth_id: 3, tx_a_from_seq: 1, tx_a_to_seq: 3, tx_b_from_seq: 2, tx_b_to_seq: 4
+            run_id: 1, berth_id: berthId, tx_a_from_seq: txAFrom, tx_a_to_seq: txATo, tx_b_from_seq: txBFrom, tx_b_to_seq: txBTo
         });
         out.innerHTML = `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="p-4 rounded-xl border border-slate-200 bg-white">
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold text-slate-900">Transaction A (Legs 1, 2)</span>
+                        <span class="text-xs font-bold text-slate-900">Transaction A (Legs ${txAFrom}..${txATo - 1})</span>
                         ${statusBadge(res.transaction_a.status === 'COMMITTED' ? 'CNF' : 'WL')}
                     </div>
                     <p class="text-xs text-slate-600">${escapeHtml(res.transaction_a.message)}</p>
@@ -855,7 +1019,7 @@ async function runLiveConcurrencyTest() {
                 </div>
                 <div class="p-4 rounded-xl border border-slate-200 bg-white">
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold text-slate-900">Transaction B (Legs 2, 3 — Overlaps Leg 2!)</span>
+                        <span class="text-xs font-bold text-slate-900">Transaction B (Legs ${txBFrom}..${txBTo - 1} — ${isOverlap ? 'Overlaps Leg 2!' : 'Non-Overlapping!'})</span>
                         ${statusBadge(res.transaction_b.status === 'COMMITTED' ? 'CNF' : 'WL')}
                     </div>
                     <p class="text-xs text-slate-600">${escapeHtml(res.transaction_b.message)}</p>
@@ -863,7 +1027,7 @@ async function runLiveConcurrencyTest() {
                 </div>
             </div>
             <div class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono">
-                Final Persisted Rows on Berth #3: ${res.final_persisted_rows.length} leg row(s) — zero double-booking!
+                Final Persisted Rows on Berth #${berthId}: ${res.final_persisted_rows.length} leg row(s) — ${isOverlap ? 'zero double-booking!' : 'both non-overlapping reservations succeeded!'}
             </div>`;
     } catch (err) {
         out.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700">${escapeHtml(err.message)}</div>`;

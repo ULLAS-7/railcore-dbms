@@ -1,4 +1,4 @@
-﻿# RailCore 3.0 — Entity-Relationship & Schema Mapping (`ER_Diagram.md`)
+# RailCore 3.0 — Entity-Relationship & Schema Mapping (`ER_Diagram.md`)
 
 This document aligns the **Conceptual Chen ER Diagram** ([`diagrams/ER_Diagram.svg`](diagrams/ER_Diagram.svg)) with the **13 Physical Tables** in [`database/schema.sql`](database/schema.sql) and [`diagrams/Relational_Schema.svg`](diagrams/Relational_Schema.svg).
 

@@ -164,6 +164,11 @@
                     <div class="lg:col-span-2">
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Journey Date</label>
                         <input id="search-date" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
+                        <div class="flex gap-1 mt-1.5 text-[10px]">
+                            <button type="button" onclick="setQuickDate(0)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-medium text-slate-700">Today</button>
+                            <button type="button" onclick="setQuickDate(1)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-medium text-slate-700">Tomorrow</button>
+                            <button type="button" onclick="setQuickDate(2)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-medium text-slate-700">+2d</button>
+                        </div>
                     </div>
                     <div class="lg:col-span-1">
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Class</label>
@@ -267,13 +272,55 @@
             </div>
 
             <div class="card-surface rounded-2xl p-6 overflow-x-auto">
-                <h2 class="text-base font-bold text-slate-900 mb-3">Scheduled Train Runs &amp; Chart Preparation</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Scheduled Train Runs &amp; Chart Preparation</h2>
+                    <form onsubmit="handleAddTrainRun(event)" class="flex flex-wrap items-center gap-2 text-xs">
+                        <select id="run-train-select" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold"></select>
+                        <input id="run-date-input" type="date" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50" required>
+                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3 py-1.5 rounded-lg">+ Add Run</button>
+                    </form>
+                </div>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                         <tr><th class="p-3">Run ID</th><th class="p-3">Train</th><th class="p-3">Journey Date</th><th class="p-3">Status</th><th class="p-3 text-right">Action</th></tr>
                     </thead>
                     <tbody id="mgmt-runs-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
+            </div>
+
+            <!-- Trains Master & Fare Rules Editor -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">Trains Master</h2>
+                    <form onsubmit="handleAddTrain(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4 text-xs">
+                        <input id="tr-num" type="number" min="10000" max="99999" placeholder="Train #" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono" required>
+                        <input id="tr-name" placeholder="Train Name" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5" required>
+                        <select id="tr-type" class="border border-slate-300 rounded-lg px-2 py-1.5">
+                            <option value="Vande_Bharat">Vande Bharat</option>
+                            <option value="Shatabdi">Shatabdi</option>
+                            <option value="Rajdhani">Rajdhani</option>
+                            <option value="Superfast">Superfast</option>
+                            <option value="Express">Express</option>
+                        </select>
+                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-1.5 rounded-lg">+ Train</button>
+                    </form>
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                            <tr><th class="p-2.5">Train #</th><th class="p-2.5">Name</th><th class="p-2.5">Type</th><th class="p-2.5 text-right">Action</th></tr>
+                        </thead>
+                        <tbody id="mgmt-trains-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <div class="card-surface rounded-2xl p-6 overflow-x-auto">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">Fare Rules Editor <span class="text-xs font-normal text-slate-500">(Updates Live Search &amp; Booking)</span></h2>
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                            <tr><th class="p-2.5">Train Type</th><th class="p-2.5">Class</th><th class="p-2.5">Paise/km</th><th class="p-2.5">Tatkal %</th><th class="p-2.5 text-right">Save</th></tr>
+                        </thead>
+                        <tbody id="mgmt-fares-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -282,10 +329,22 @@
         <!-- =============================================================== -->
         <section id="sec-admin-reservations" class="app-section hidden space-y-5">
             <div class="card-surface rounded-2xl p-6 overflow-x-auto">
-                <h2 class="text-base font-bold text-slate-900 mb-3">Live Reservations &amp; Passenger Manifest</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-slate-900">Live Reservations &amp; Passenger Manifest</h2>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <input id="res-filter-q" oninput="filterAdminReservations()" placeholder="Filter PNR or Name..." class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50">
+                        <select id="res-filter-status" onchange="filterAdminReservations()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold">
+                            <option value="ALL">All Statuses</option>
+                            <option value="CNF">CNF</option>
+                            <option value="RAC">RAC</option>
+                            <option value="WL">WL</option>
+                            <option value="CAN">CAN</option>
+                        </select>
+                    </div>
+                </div>
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                        <tr><th class="p-3">PNR</th><th class="p-3">Train</th><th class="p-3">Segment</th><th class="p-3">Passenger</th><th class="p-3">Status</th><th class="p-3">Coach/Seat</th><th class="p-3 text-right">Fare</th></tr>
+                        <tr><th class="p-3">PNR</th><th class="p-3">Train</th><th class="p-3">Segment</th><th class="p-3">Passenger</th><th class="p-3">Status</th><th class="p-3">Coach/Seat</th><th class="p-3 text-right">Fare</th><th class="p-3 text-right">Action</th></tr>
                     </thead>
                     <tbody id="admin-reservations-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -402,13 +461,31 @@ ORDER BY sa.leg_seq;</textarea>
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">Signature Feature 2: Live Two-Connection Concurrency Experiment</h2>
-                        <p class="text-sm text-slate-500 mt-0.5">Two independent database connections attempt to reserve Berth #3 for overlapping route legs simultaneously (Legs 1–2 vs Legs 2–3).</p>
+                        <p class="text-sm text-slate-500 mt-0.5">Test real simultaneous transactions against <code class="font-mono text-slate-700">uq_active_seat_leg</code> for both overlapping conflicts and non-overlapping reuse.</p>
                     </div>
-                    <button onclick="runLiveConcurrencyTest()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
-                        <i data-lucide="zap" class="w-4 h-4"></i> Run Concurrent Transactions
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="runLiveConcurrencyTest(true)" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Test Overlapping Conflict (1–2 vs 2–3)
+                        </button>
+                        <button onclick="runLiveConcurrencyTest(false)" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Test Non-Overlapping Reuse (1–2 vs 2–4)
+                        </button>
+                    </div>
+                </div>
+                <div id="concurrency-result-box" class="text-xs text-slate-500">Click either experiment button to execute real concurrent database transactions.</div>
+            </div>
+
+            <div class="card-surface rounded-2xl p-6 border-l-4 border-l-amber-600">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Signature Feature 3: Automatic Waitlist Promotion Trigger</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Live state of Train 20607 (Run #3): Cancel PNR <code class="font-mono font-semibold">2345678905</code> (requires Teacher/Admin sign-in) to fire <code class="font-mono">trg_auto_promote_on_cancellation</code>.</p>
+                    </div>
+                    <button onclick="runLiveTriggerDemo()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+                        <i data-lucide="flame" class="w-4 h-4"></i> Cancel 2345678905 &amp; Fire Trigger
                     </button>
                 </div>
-                <div id="concurrency-result-box" class="text-xs text-slate-500">Click "Run Concurrent Transactions" to execute a real database conflict test.</div>
+                <div id="trigger-demo-box"></div>
             </div>
         </section>
 

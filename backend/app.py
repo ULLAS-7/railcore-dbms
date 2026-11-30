@@ -181,6 +181,20 @@ class FareRuleUpdateReq(BaseModel):
     tatkal_surcharge_pct: int = Field(..., ge=0, le=100)
 
 
+class TrainReq(BaseModel):
+    train_number: int = Field(..., ge=10000, le=99999)
+    train_name: str
+    train_type: str
+    running_days_bitmask: str = "1111111"
+    is_dynamic_fare_enabled: int = 1
+    base_speed_kmph: float = Field(..., gt=0)
+
+
+class TrainRunReq(BaseModel):
+    train_number: int
+    journey_date: str
+
+
 class ConcurrencyReq(BaseModel):
     run_id: int = 1
     berth_id: int = 3
@@ -715,6 +729,63 @@ def admin_update_fare_rule(rule_id: int, req: FareRuleUpdateReq, _: dict[str, An
         return {"status": "updated"}
 
 
+@app.get("/api/admin/fare-rules")
+def admin_list_fare_rules():
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute("SELECT * FROM fare_rules ORDER BY rule_id").fetchall()]
+
+
+@app.get("/api/admin/trains")
+def admin_list_trains():
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute("SELECT * FROM trains ORDER BY train_number").fetchall()]
+
+
+@app.post("/api/admin/trains")
+def admin_add_train(req: TrainReq, _: dict[str, Any] = Depends(require_teacher)):
+    with get_conn() as conn:
+        try:
+            conn.execute(
+                "INSERT INTO trains VALUES (?, ?, ?, ?, ?, ?)",
+                (req.train_number, req.train_name, req.train_type, req.running_days_bitmask, req.is_dynamic_fare_enabled, req.base_speed_kmph),
+            )
+            conn.commit()
+            return {"status": "created", "train_number": req.train_number}
+        except sqlite3.IntegrityError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/api/admin/trains/{train_number}")
+def admin_delete_train(train_number: int, _: dict[str, Any] = Depends(require_teacher)):
+    with get_conn() as conn:
+        # Block deletion if any train_run has active bookings
+        active = conn.execute(
+            "SELECT COUNT(*) FROM bookings b JOIN train_runs tr ON b.run_id = tr.run_id WHERE tr.train_number = ?",
+            (train_number,),
+        ).fetchone()[0]
+        if active > 0:
+            raise HTTPException(status_code=409, detail=f"Cannot delete train {train_number}: referenced by {active} booking(s).")
+        cur = conn.execute("DELETE FROM trains WHERE train_number = ?", (train_number,))
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Train not found.")
+        return {"status": "deleted"}
+
+
+@app.post("/api/admin/runs")
+def admin_add_run(req: TrainRunReq, _: dict[str, Any] = Depends(require_teacher)):
+    with get_conn() as conn:
+        try:
+            cur = conn.execute(
+                "INSERT INTO train_runs (train_number, journey_date, run_status) VALUES (?, ?, 'SCHEDULED')",
+                (req.train_number, req.journey_date),
+            )
+            conn.commit()
+            return {"status": "created", "run_id": cur.lastrowid}
+        except sqlite3.IntegrityError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+
 @app.post("/api/admin/runs/{run_id}/prepare-chart")
 def prepare_chart(run_id: int, _: dict[str, Any] = Depends(require_teacher)):
     with get_conn() as conn:
@@ -810,9 +881,10 @@ def run_concurrency_experiment(req: ConcurrencyReq):
                 (req.run_id, req.berth_id),
             ).fetchall()
         ]
-        # Clear any prior test rows on berth_id=3 if needed
-        clean_conn.execute("DELETE FROM seat_allocations WHERE run_id = ? AND berth_id = ? AND passenger_id IN (1, 2) AND berth_id = 3", (req.run_id, req.berth_id))
-        clean_conn.commit()
+        # Clear any prior synthetic concurrency test rows on this berth (berths 3/4 are reserved for concurrency tests)
+        if req.berth_id in (3, 4):
+            clean_conn.execute("DELETE FROM seat_allocations WHERE run_id = ? AND berth_id = ? AND passenger_id IN (1, 2)", (req.run_id, req.berth_id))
+            clean_conn.commit()
 
     t1 = threading.Thread(target=attempt, args=("transaction_a", req.tx_a_from_seq, req.tx_a_to_seq, 1))
     t2 = threading.Thread(target=attempt, args=("transaction_b", req.tx_b_from_seq, req.tx_b_to_seq, 2))

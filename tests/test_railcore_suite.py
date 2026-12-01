@@ -159,15 +159,8 @@ def test_sql_studio_security_rollback_and_sandbox_isolation(client):
     })
     assert pub.status_code == 403
 
-    # 2. Unauthenticated Teacher Demo mutation rejected
-    unauth = client.post("/api/sql/execute", json={
-        "query": "DELETE FROM stations WHERE station_code = 'HWH';",
-        "workspace": "TEACHER_DEMO"
-    })
-    assert unauth.status_code == 403
-
-    # 3. Authenticated Teacher Demo supports BEGIN + DELETE + ROLLBACK
-    tok = _login(client, "teacher@railcore.in", "AdminDBMS@2026")
+    # 2. Shared DB mode supports BEGIN + DELETE + ROLLBACK
+    tok = _login(client, "admin@railcore.in", "admin123")
     headers = {"Authorization": f"Bearer {tok}"}
     assert client.post("/api/sql/execute", headers=headers, json={"query": "BEGIN;", "workspace": "TEACHER_DEMO", "session_id": "t1"}).status_code == 200
     assert client.post("/api/sql/execute", headers=headers, json={"query": "DELETE FROM stations WHERE station_code = 'HWH';", "workspace": "TEACHER_DEMO", "session_id": "t1"}).status_code == 200

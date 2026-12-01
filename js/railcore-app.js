@@ -789,11 +789,8 @@ function updateSqlWorkspaceBadge() {
         badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200';
         badge.textContent = 'Read-Only Mode (SELECT / EXPLAIN)';
     } else if (ws === 'TEACHER_DEMO') {
-        const ok = u && u.role === 'TEACHER_ADMIN';
-        badge.className = ok
-            ? 'text-[11px] font-semibold px-2.5 py-1 rounded bg-teal-50 text-teal-700 border border-teal-200'
-            : 'text-[11px] font-semibold px-2.5 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200';
-        badge.textContent = ok ? 'Authorized Teacher/Admin (Live Shared DB)' : 'Sign in as Teacher/Admin to mutate shared DB';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded bg-teal-50 text-teal-700 border border-teal-200';
+        badge.textContent = 'Shared DB Active (All SQL Reflected Live)';
     } else {
         badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200';
         badge.textContent = 'Isolated Sandbox (Full DDL/DML Allowed)';

@@ -378,8 +378,8 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <select id="sql-workspace-select" onchange="updateSqlWorkspaceBadge()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
-                        <option value="PUBLIC_READONLY">Public Read-Only</option>
-                        <option value="TEACHER_DEMO">Teacher / Admin (Shared DB)</option>
+                        <option value="TEACHER_DEMO" selected>Shared DB (All SQL)</option>
+                        <option value="PUBLIC_READONLY">Read-Only (SELECT only)</option>
                         <option value="SANDBOX">Academic Sandbox (Full DDL)</option>
                     </select>
                     <span id="sql-role-indicator"></span>
@@ -608,9 +608,9 @@ ORDER BY sa.leg_seq;</textarea>
                             <div class="font-bold text-slate-800">Passenger</div>
                             <div class="text-[10px] text-slate-500 truncate">passenger@railcore.in</div>
                         </button>
-                        <button type="button" onclick="quickLogin('teacher@railcore.in','AdminDBMS@2026')" class="border border-teal-200 bg-teal-50/50 hover:bg-teal-50 rounded-xl p-2.5 text-left">
-                            <div class="font-bold text-teal-800">Teacher / Admin</div>
-                            <div class="text-[10px] text-teal-600 truncate">teacher@railcore.in</div>
+                        <button type="button" onclick="quickLogin('admin@railcore.in','admin123')" class="border border-teal-200 bg-teal-50/50 hover:bg-teal-50 rounded-xl p-2.5 text-left">
+                            <div class="font-bold text-teal-800">Admin Demo</div>
+                            <div class="text-[10px] text-teal-600 truncate">admin@railcore.in / admin123</div>
                         </button>
                     </div>
                 </div>

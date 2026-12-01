@@ -402,9 +402,6 @@
                                 <button onclick="runStudioSQL()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
                                     <i data-lucide="play" class="w-3.5 h-3.5"></i> Run Query (Ctrl+Enter)
                                 </button>
-                                <button onclick="runStudioSQL('BEGIN;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">BEGIN</button>
-                                <button onclick="runStudioSQL('COMMIT;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">COMMIT</button>
-                                <button onclick="runStudioSQL('ROLLBACK;')" class="text-xs border border-slate-200 hover:bg-slate-50 px-2.5 py-2 rounded-xl font-mono font-semibold">ROLLBACK</button>
                             </div>
                             <div class="flex items-center gap-2">
                                 <select id="sql-history-select" onchange="if(this.value!==''){document.getElementById('sql-editor').value=sqlHistory[this.value];}" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs max-w-[200px]"></select>

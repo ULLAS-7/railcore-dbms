@@ -12,13 +12,13 @@ os.makedirs(DIAG_DIR, exist_ok=True)
 
 
 def generate_er_svg() -> str:
-    # Textbook Chen-notation ER Diagram on clean white background (zero overlaps)
-    w, h = 1560, 1000
+    # Textbook Chen-notation ER Diagram with ALL 13 Entities matching database/schema.sql 1-to-1
+    w, h = 1640, 1080
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="background:#ffffff;font-family:Inter,Arial,sans-serif;">',
-        '<defs><style>.ent{fill:#f8fafc;stroke:#0f172a;stroke-width:2}.rel{fill:#eff6ff;stroke:#1e3a8a;stroke-width:2}.attr{fill:#ffffff;stroke:#475569;stroke-width:1.4}.lbl{font-size:13px;font-weight:700;fill:#0f172a;text-anchor:middle;dominant-baseline:central}.rlbl{font-size:12px;font-weight:700;fill:#1e3a8a;text-anchor:middle;dominant-baseline:central}.albl{font-size:11px;fill:#334155;text-anchor:middle;dominant-baseline:central}.pk{text-decoration:underline;font-weight:700;fill:#0f172a}.card{font-size:12px;font-weight:700;fill:#0f766e}.edge{stroke:#334155;stroke-width:1.6;fill:none}.dbedge{stroke:#334155;stroke-width:4;fill:none}</style></defs>',
-        '<text x="780" y="32" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore — Conceptual ER Diagram (Chen Notation)</text>',
-        '<text x="780" y="52" style="font-size:12px;fill:#64748b;text-anchor:middle;">Core Railway Reservation Workflow (Underlined = Primary Key | Double Line = Total Participation)</text>',
+        '<defs><style>.ent{fill:#f8fafc;stroke:#0f172a;stroke-width:2}.rel{fill:#eff6ff;stroke:#1e3a8a;stroke-width:2}.attr{fill:#ffffff;stroke:#475569;stroke-width:1.4}.lbl{font-size:12.5px;font-weight:700;fill:#0f172a;text-anchor:middle;dominant-baseline:central}.rlbl{font-size:11.5px;font-weight:700;fill:#1e3a8a;text-anchor:middle;dominant-baseline:central}.albl{font-size:10.5px;fill:#334155;text-anchor:middle;dominant-baseline:central}.pk{text-decoration:underline;font-weight:700;fill:#0f172a}.card{font-size:12px;font-weight:700;fill:#0f766e}.edge{stroke:#334155;stroke-width:1.6;fill:none}.dbedge{stroke:#334155;stroke-width:4;fill:none}</style></defs>',
+        '<text x="820" y="32" style="font-size:18px;font-weight:800;fill:#0f172a;text-anchor:middle;">RailCore 3.0 — Complete Conceptual ER Diagram (Chen Notation — All 13 Entities)</text>',
+        '<text x="820" y="52" style="font-size:12px;fill:#64748b;text-anchor:middle;">Underlined = Primary Key | Double Line = Total Participation | Matches all 13 Physical Tables 1-to-1</text>',
     ]
 
     def rect(x, y, rw, rh, label):
@@ -44,72 +44,87 @@ def generate_er_svg() -> str:
         if card:
             lines.append(f'<text class="card" x="{cx}" y="{cy}">{card}</text>')
 
-    # Entities (Clean Grid)
-    rect(220, 240, 140, 46, "USERS")
-    rect(220, 540, 150, 46, "BOOKINGS")
-    rect(220, 850, 150, 46, "PAYMENTS")
-    rect(700, 540, 190, 46, "BOOKING_PASSENGERS")
-    rect(1160, 540, 170, 46, "SEAT_ALLOCATIONS")
-    rect(680, 260, 150, 46, "TRAIN_RUNS")
-    rect(1320, 260, 140, 46, "TRAINS")
-    rect(940, 115, 140, 46, "STATIONS")
-    rect(1160, 850, 140, 46, "BERTHS")
-    rect(1445, 850, 140, 46, "COACHES")
+    # 13 Entities (Clean Grid, Zero Overlaps)
+    rect(210, 260, 130, 44, "USERS")
+    rect(210, 560, 145, 44, "BOOKINGS")
+    rect(210, 880, 145, 44, "PAYMENTS")
+    rect(680, 560, 185, 44, "BOOKING_PASSENGERS")
+    rect(1140, 560, 170, 44, "SEAT_ALLOCATIONS")
+    rect(680, 280, 145, 44, "TRAIN_RUNS")
+    rect(1260, 280, 135, 44, "TRAINS")
+    rect(820, 115, 135, 44, "STATIONS")
+    rect(1140, 115, 175, 44, "TRAIN_ROUTE_STOPS")
+    rect(1510, 115, 140, 44, "FARE_RULES")
+    rect(500, 115, 200, 44, "PROMOTION_AUDIT_LOGS")
+    rect(1140, 880, 135, 44, "BERTHS")
+    rect(1440, 880, 135, 44, "COACHES")
 
     # Relationships
-    diamond(220, 390, 130, 62, "MAKES")
-    diamond(220, 695, 140, 62, "SETTLED_BY")
-    diamond(460, 540, 130, 62, "CONTAINS")
-    diamond(935, 540, 135, 62, "OCCUPIES")
-    diamond(450, 400, 140, 62, "RESERVED_ON")
-    diamond(1000, 260, 140, 62, "OPERATES")
-    diamond(1160, 695, 130, 62, "LOCKS")
-    diamond(1300, 850, 100, 56, "HAS")
-    diamond(1160, 115, 130, 56, "STOPS_AT")
-    diamond(1445, 420, 130, 58, "MARSHALS")
+    diamond(210, 410, 120, 58, "MAKES")
+    diamond(210, 720, 130, 58, "SETTLED_BY")
+    diamond(445, 560, 125, 58, "CONTAINS")
+    diamond(915, 560, 130, 58, "OCCUPIES")
+    diamond(445, 420, 135, 58, "RESERVED_ON")
+    diamond(970, 280, 130, 58, "OPERATES")
+    diamond(980, 115, 110, 52, "AT_STOP")
+    diamond(1260, 195, 120, 52, "FOLLOWS")
+    diamond(1450, 280, 120, 52, "PRICES")
+    diamond(590, 200, 115, 52, "AUDITS")
+    diamond(1140, 720, 120, 58, "LOCKS")
+    diamond(1290, 880, 100, 52, "HAS")
+    diamond(1440, 460, 125, 56, "MARSHALS")
 
     # Connections + Cardinalities
-    edge(220, 263, 220, 359, "1", 234, 310)
-    edge(220, 421, 220, 517, "N", 234, 470)
-    edge(220, 563, 220, 664, "1", 234, 615)
-    edge(220, 726, 220, 827, "1", 234, 780, total=True)
-    edge(295, 540, 395, 540, "1", 345, 526)
-    edge(525, 540, 605, 540, "N", 565, 526, total=True)
-    edge(795, 540, 868, 540, "1", 830, 526)
-    edge(1002, 540, 1075, 540, "N", 1040, 526)
-    edge(275, 517, 405, 420, "N", 330, 458)
-    edge(495, 380, 630, 283, "1", 570, 342)
-    edge(755, 260, 930, 260, "N", 840, 246, total=True)
-    edge(1070, 260, 1250, 260, "1", 1160, 246)
-    edge(1160, 563, 1160, 664, "N", 1175, 615)
-    edge(1160, 726, 1160, 827, "1", 1175, 780)
-    edge(1230, 850, 1250, 850, "N", 1237, 834)
-    edge(1350, 850, 1375, 850, "1", 1360, 834)
-    edge(1010, 115, 1095, 115, "M", 1050, 101)
-    edge(1225, 115, 1320, 237, "N", 1285, 165)
-    edge(1355, 283, 1445, 391, "1", 1418, 326)
-    edge(1445, 449, 1445, 827, "N", 1460, 640)
+    edge(210, 282, 210, 381, "1", 224, 330)
+    edge(210, 439, 210, 538, "N", 224, 490)
+    edge(210, 582, 210, 691, "1", 224, 635)
+    edge(210, 749, 210, 858, "1", 224, 805, total=True)
+    edge(283, 560, 382, 560, "1", 332, 546)
+    edge(508, 560, 587, 560, "N", 548, 546, total=True)
+    edge(773, 560, 850, 560, "1", 812, 546)
+    edge(980, 560, 1055, 560, "N", 1018, 546)
+    edge(265, 538, 400, 438, "N", 325, 475)
+    edge(490, 402, 625, 302, "1", 565, 362)
+    edge(753, 280, 905, 280, "N", 825, 266, total=True)
+    edge(1035, 280, 1192, 280, "1", 1115, 266)
+    edge(888, 115, 925, 115, "1", 906, 101)
+    edge(1035, 115, 1052, 115, "N", 1044, 101)
+    edge(1180, 137, 1235, 178, "N", 1218, 150)
+    edge(1260, 221, 1260, 258, "1", 1274, 240)
+    edge(1510, 137, 1475, 258, "1", 1502, 200)
+    edge(1390, 280, 1328, 280, "N", 1360, 266)
+    edge(535, 137, 570, 178, "N", 542, 165)
+    edge(625, 218, 665, 258, "1", 655, 230)
+    edge(1140, 582, 1140, 691, "N", 1155, 635)
+    edge(1140, 749, 1140, 858, "1", 1155, 805)
+    edge(1208, 880, 1240, 880, "N", 1222, 864)
+    edge(1340, 880, 1372, 880, "1", 1356, 864)
+    edge(1300, 302, 1440, 432, "1", 1385, 355)
+    edge(1440, 488, 1440, 858, "N", 1455, 670)
 
     # Key Attributes (Ovals) — generous spacing, zero overlap
     attr_defs = [
-        (100, 145, 52, 18, "user_id", True, 180, 217),
-        (220, 125, 48, 18, "email", False, 220, 217),
-        (340, 145, 44, 18, "role", False, 260, 217),
-        (85, 485, 62, 18, "pnr_number", True, 145, 525),
-        (85, 595, 58, 18, "overall_status", False, 145, 555),
-        (700, 445, 62, 18, "passenger_id", True, 700, 517),
-        (700, 635, 62, 18, "current_status", False, 700, 563),
-        (1295, 470, 60, 18, "allocation_id", True, 1215, 517),
-        (1295, 610, 46, 18, "leg_seq", False, 1215, 563),
-        (85, 850, 56, 18, "payment_id", True, 145, 850),
-        (220, 945, 58, 18, "amount_paise", False, 220, 873),
-        (595, 170, 48, 18, "run_id", True, 650, 237),
-        (755, 175, 58, 18, "journey_date", False, 710, 237),
-        (1455, 195, 62, 18, "train_number", True, 1390, 245),
-        (1455, 315, 54, 18, "train_name", False, 1390, 275),
-        (775, 95, 58, 18, "station_code", True, 870, 108),
-        (1160, 945, 48, 18, "berth_id", True, 1160, 873),
-        (1430, 945, 48, 18, "coach_id", True, 1430, 873),
+        (95, 175, 50, 17, "user_id", True, 170, 238),
+        (210, 155, 45, 17, "email", False, 210, 238),
+        (320, 175, 40, 17, "role", False, 250, 238),
+        (80, 505, 60, 17, "pnr_number", True, 138, 545),
+        (80, 615, 56, 17, "overall_status", False, 138, 575),
+        (680, 465, 60, 17, "passenger_id", True, 680, 538),
+        (680, 655, 60, 17, "current_status", False, 680, 582),
+        (1275, 490, 58, 17, "allocation_id", True, 1195, 538),
+        (1275, 630, 44, 17, "leg_seq", False, 1195, 582),
+        (80, 880, 54, 17, "payment_id", True, 138, 880),
+        (210, 970, 56, 17, "amount_paise", False, 210, 902),
+        (725, 365, 45, 17, "run_id", True, 695, 302),
+        (835, 365, 56, 17, "journey_date", False, 735, 302),
+        (1205, 365, 60, 17, "train_number", True, 1235, 302),
+        (1315, 405, 52, 17, "train_name", False, 1275, 302),
+        (820, 200, 58, 17, "station_code", True, 820, 137),
+        (1140, 200, 58, 17, "route_stop_id", True, 1140, 137),
+        (1585, 195, 44, 17, "rule_id", True, 1540, 137),
+        (330, 115, 44, 17, "audit_id", True, 400, 115),
+        (1140, 970, 46, 17, "berth_id", True, 1140, 902),
+        (1440, 970, 46, 17, "coach_id", True, 1440, 902),
     ]
     for ax, ay, rx, ry, lbl, pk, ex, ey in attr_defs:
         edge(ax, ay, ex, ey)
@@ -201,7 +216,8 @@ def generate_relational_schema_svg() -> str:
         ("allocation_id", "PK INT"), ("run_id", "FK,UQ*"), ("berth_id", "FK,UQ*"),
         ("leg_seq", "UQ*"), ("passenger_id", "FK CASCADE"), ("status", "BOOKED|RELEASED")
     ])
-    lines.append('<text style="font-size:10.5px;fill:#0f766e;font-weight:700;" x="675" y="725">* Partial Unique Index: uq_active_seat_leg(run_id, berth_id, leg_seq) WHERE status=\'BOOKED\'</text>')
+    lines.append('<text style="font-size:10px;fill:#0f766e;font-weight:700;" x="675" y="722">* Partial Unique Index: uq_active_seat_leg</text>')
+    lines.append('<text style="font-size:9.5px;fill:#0f766e;" x="675" y="736">(run_id, berth_id, leg_seq) WHERE status=\'BOOKED\'</text>')
 
     # Group 4: Users, Fares, Payments, Audit
     draw_table(1035, 105, 435, "users", [
@@ -311,6 +327,6 @@ if __name__ == "__main__":
     with open(arch_svg, "w", encoding="utf-8") as f:
         f.write(generate_architecture_svg())
 
-    render_png_with_chrome(er_svg, os.path.join(DIAG_DIR, "ER_Diagram.png"), 1600, 1060)
-    render_png_with_chrome(rel_svg, os.path.join(DIAG_DIR, "Relational_Schema.png"), 1540, 1040)
+    render_png_with_chrome(er_svg, os.path.join(DIAG_DIR, "ER_Diagram.png"), 1680, 1120)
+    render_png_with_chrome(rel_svg, os.path.join(DIAG_DIR, "Relational_Schema.png"), 1560, 1040)
     print("Generated ER_Diagram.svg/png, Relational_Schema.svg/png, and Architecture.svg")

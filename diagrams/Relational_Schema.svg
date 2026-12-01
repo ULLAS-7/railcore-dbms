@@ -162,7 +162,8 @@
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="669">FK CASCADE</text>
 <text class="col" x="685" y="686">status</text>
 <text style="font-size:9.5px;fill:#64748b;text-anchor:end;font-family:JetBrains Mono,monospace" x="945" y="686">BOOKED|RELEASED</text>
-<text style="font-size:10.5px;fill:#0f766e;font-weight:700;" x="675" y="725">* Partial Unique Index: uq_active_seat_leg(run_id, berth_id, leg_seq) WHERE status='BOOKED'</text>
+<text style="font-size:10px;fill:#0f766e;font-weight:700;" x="675" y="722">* Partial Unique Index: uq_active_seat_leg</text>
+<text style="font-size:9.5px;fill:#0f766e;" x="675" y="736">(run_id, berth_id, leg_seq) WHERE status='BOOKED'</text>
 <rect class="tbl" x="1035" y="105" width="435" height="136" rx="4"/>
 <rect class="thdr" x="1035" y="105" width="435" height="26" rx="4"/>
 <text class="tname" x="1045" y="122">users</text>
